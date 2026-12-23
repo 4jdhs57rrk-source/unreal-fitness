@@ -25,6 +25,7 @@ export function nextAt(tz, time, from) {
 export function remind(kind, p, now) {
   const l = local(p.tz, now), d = `${l.year}-${String(l.month).padStart(2, '0')}-${String(l.day).padStart(2, '0')}`, t = p.today.d === d ? p.today : null;
   if (kind === 'food') return t?.food ? null : { kind, title: 'Essen eintragen', body: 'Du hast heute noch kein Essen eingetragen.' };
+  if (kind === 'supp') return t?.supp ? null : { kind, title: 'Vitamine für heute', body: 'Sieh nach, was dir heute noch fehlt.' };
   const train = t ? t.train : p.plan[new Date(d + 'T00:00:00Z').getUTCDay()] === '1';
   return !train || t?.trained ? null : { kind, title: 'Heute ist Trainingstag', body: 'Du hast noch kein Training eingetragen.' };
 }
@@ -144,11 +145,11 @@ export class Friends extends DurableObject {
     try { new Intl.DateTimeFormat('en', { timeZone: q.tz }); if (typeof q.tz === 'string' && q.tz.length < 60) tz = q.tz; } catch { /* dann deutsche Zeit */ }
     const old = this.prefs(me), fresh = !this.sql('SELECT 1 FROM subs WHERE endpoint = ? AND user = ?', s.endpoint, me).length;
     if (!old && this.over('push ' + ip, NEW_PER_DAY, DAY)) no('Das ging heute schon zu oft. Versuch es morgen wieder.');
-    const p = { tz, food: time(q.food), train: time(q.train), ask: !!q.ask, beat: !!q.beat, plan: /^[01]{7}$/.test(msg.plan) ? msg.plan : '0000000', today: { d: /^\d{4}-\d\d-\d\d$/.test(d.d) ? d.d : '', food: !!d.food, train: !!d.train, trained: !!d.trained } };
+    const p = { tz, food: time(q.food), train: time(q.train), supp: time(q.supp), ask: !!q.ask, beat: !!q.beat, plan: /^[01]{7}$/.test(msg.plan) ? msg.plan : '0000000', today: { d: /^\d{4}-\d\d-\d\d$/.test(d.d) ? d.d : '', food: !!d.food, train: !!d.train, trained: !!d.trained, supp: !!d.supp } };
     this.sql('INSERT INTO prefs (user, data, seen) VALUES (?, ?, ?) ON CONFLICT (user) DO UPDATE SET data = excluded.data, seen = excluded.seen', me, JSON.stringify(p), Date.now());
     this.sql('INSERT INTO subs (endpoint, user, p256dh, auth) VALUES (?, ?, ?, ?) ON CONFLICT (endpoint) DO UPDATE SET user = excluded.user, p256dh = excluded.p256dh, auth = excluded.auth', s.endpoint, me, s.p256dh, s.auth);
     this.sql('DELETE FROM subs WHERE user = ? AND rowid NOT IN (SELECT rowid FROM subs WHERE user = ? ORDER BY rowid DESC LIMIT ?)', me, me, MAX_DEVICES);
-    for (const kind of ['food', 'train']) {
+    for (const kind of ['food', 'train', 'supp']) {
       if (!p[kind]) this.sql('DELETE FROM due WHERE user = ? AND kind = ?', me, kind);
       else if (p[kind] !== old?.[kind] || tz !== old.tz || !this.sql('SELECT 1 FROM due WHERE user = ? AND kind = ?', me, kind).length)
         this.sql('INSERT INTO due (user, kind, next) VALUES (?, ?, ?) ON CONFLICT (user, kind) DO UPDATE SET next = excluded.next', me, kind, nextAt(tz, p[kind], Date.now()));
