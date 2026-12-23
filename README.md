@@ -32,3 +32,5 @@ Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreibe
 1. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) unter **Workers & Pages** eine neue Anwendung anlegen und dieses Repository importieren.
 2. Projektname `unreal-fitness`, Build-Befehl leer lassen, Deploy-Befehl `npx wrangler deploy`.
 3. Die angezeigte Adresse mit `/api` am Ende in `index.html` bei `const API` eintragen. Solange dort nichts steht, laufen Freunde über verschickte Codes.
+
+Derselbe Server verschickt die Erinnerungen per Push (`server/push.js`): Essen, Training, Freundschaftsanfragen, Rangliste. Er kennt dafür nur Uhrzeiten, Trainingstage und ob heute schon etwas eingetragen ist. Jeder Push auf `main` aktualisiert ihn.

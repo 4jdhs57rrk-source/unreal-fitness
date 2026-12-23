@@ -17,3 +17,23 @@ self.addEventListener('fetch', e => {
   }).catch(async () => (await caches.match(e.request, { ignoreSearch: true })) ||
     (e.request.mode === 'navigate' ? caches.match('./') : Response.error())));
 });
+
+// Benachrichtigungen: anzeigen, offene App informieren, beim Antippen an die richtige Stelle
+const wins = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data.json(); } catch { /* dann eine allgemeine Nachricht */ }
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(m.title || 'Unreal Fitness', { body: m.body || 'Es gibt etwas Neues.', icon: 'icon-192.png', badge: 'icon-192.png', tag: m.kind || 'neu', data: { kind: m.kind } }),
+    wins().then(all => all.forEach(w => w.postMessage({ push: m.kind }))),
+  ]));
+});
+self.addEventListener('notificationclick', e => {
+  const kind = e.notification.data?.kind || '';
+  e.notification.close();
+  e.waitUntil(wins().then(async ([w]) => {
+    if (!w) return self.clients.openWindow('./' + (kind ? '#go=' + kind : ''));
+    await w.focus().catch(() => {});
+    w.postMessage({ tapped: kind });
+  }));
+});
