@@ -16,7 +16,7 @@ Einträge liegen nur im Browser des Geräts. Unter „Ziele → Daten sichern un
 Die gescannte Nummer geht an [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL), sonst nichts.
 
 ## Freunde
-Ohne Server: Jeder schickt seinen Stand als Code oder Link (`#f=…`). Enthalten sind Name, Gesamtrang, Trainingstage der letzten 30 Tage und Bestleistungen.
+In der Web-App hat jeder einen 4-stelligen Code und wählt selbst, was er teilt: Rang, Bestleistungen, Trainingstage, Ausdauer. Essen und Körpergewicht werden nie geteilt. In der Version auf claude.ai schickt jeder seinen Stand als Code oder Link (`#f=…`).
 
 ## KI
 Die Nährwert-Schätzung nutzt die Claude API (Claude Haiku 5.5) mit einem eigenen Schlüssel, der in der App unter „Ziele“ eingetragen wird.
