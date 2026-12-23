@@ -77,6 +77,25 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 124px}
 .sw+.sw>.row::before{content:"";position:absolute;top:0;left:18px;right:0;height:1px;background:var(--line)}
 .fold{display:flex;align-items:center;gap:14px;width:100%;min-height:68px;padding:12px 18px;text-align:left}.fold svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--mute);stroke-width:2.500;stroke-linecap:round;stroke-linejoin:round;transform:rotate(90deg)}.fold[aria-expanded=true] svg{transform:rotate(-90deg)}
 .legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:4px 18px 16px;font-size:14px}.legend span{display:flex;align-items:center;gap:8px}.legend i{width:14px;height:14px;flex:none;border-radius:5px;background:var(--k)}
+/* Öffnungsanimation (1,85 s): nur transform und opacity auf eigenen Ebenen, läuft also ohne JavaScript */
+#splash{position:fixed;inset:0;z-index:30;background:#000;display:grid;grid-template:100%/100%;place-items:center;overflow:hidden;animation:sfade .5s 1.35s cubic-bezier(.4,0,.2,1) both,sgone 0s 1.85s both}
+#splash>*{grid-area:1/1}#splash *{will-change:transform,opacity}
+#splash .gm{position:relative;width:264px;height:264px;margin-bottom:72px;animation:sfly .62s 1.23s cubic-bezier(.6,0,.8,.3) both}
+#splash svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;animation:sface .72s cubic-bezier(.16,1,.3,1) both}
+#splash .st{animation:sstar .6s .4s cubic-bezier(.3,1.45,.5,1) both}
+#splash .gl{width:460px;height:460px;margin-bottom:72px;border-radius:50%;background:radial-gradient(closest-side,#d25bff80,#d25bff26 45%,#d25bff00);animation:sglow .8s .36s cubic-bezier(.16,1,.3,1) both}
+#splash .rg{width:300px;height:300px;margin-bottom:72px;border-radius:50%;border:2px solid #e9b0ff;animation:sring .85s .5s cubic-bezier(.16,1,.3,1) both}
+#splash .wd{margin-top:200px;font-size:34px;font-weight:700;letter-spacing:-.02em;display:flex;animation:sfade .22s 1.2s ease-in both}#splash .wd span{animation:sword .5s calc(.5s + var(--i)*.035s) cubic-bezier(.16,1,.3,1) both}
+#splash~#scroll{animation:sapp .62s 1.3s cubic-bezier(.16,1,.3,1) both}
+@keyframes sface{from{transform:translate(var(--x),var(--y));opacity:0}45%{opacity:1}to{transform:none;opacity:1}}
+@keyframes sstar{from{transform:scale(0) rotate(-90deg);opacity:0}30%{opacity:1}to{transform:none;opacity:1}}
+@keyframes sglow{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes sring{from{transform:scale(.3);opacity:0}25%{opacity:.9}to{transform:scale(1.35);opacity:0}}
+@keyframes sword{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sfly{from{transform:scale(.5);opacity:1}45%{opacity:1}to{transform:scale(3.4);opacity:0}}
+@keyframes sfade{to{opacity:0}}@keyframes sgone{to{visibility:hidden}}
+@keyframes sapp{from{transform:scale(.93)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
 /* Scanner */
 .cam{position:relative;border-radius:22px;overflow:hidden;background:#000;aspect-ratio:4/3}.cam video{width:100%;height:100%;object-fit:cover;display:block}
 .cam::after{content:"";position:absolute;inset:26% 10%;border:3px solid #fff;border-radius:18px;box-shadow:0 0 0 400px #0007;pointer-events:none}
@@ -140,6 +159,7 @@ input::placeholder,textarea::placeholder{color:#98989f}
 svg.line{width:100%;height:150px;display:block}
 [hidden]{display:none!important}
 </style></head><body>
+<div id="splash" aria-hidden="true"><div class="gl"></div><div class="rg"></div><div class="gm"><svg viewBox="0 0 44 44" class="" style="--x:0;--y:-70%"><path d="M22 2l17 10-17 10L5 12z" fill="#e294ff" stroke="#e294ff" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="" style="--x:-62%;--y:36%"><path d="M5 12l17 10v20L5 32z" fill="#d25bff" stroke="#d25bff" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="" style="--x:62%;--y:36%"><path d="M39 12v20L22 42V22z" fill="#73328c" stroke="#73328c" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="st"><path d="M22 11l9 5.500v11L22 33l-9-5.500v-11z" fill="#b14dd8" opacity=".6"/><path d="M22 12.500q1.500 8 8.500 9.500-7 1.500-8.500 9.500-1.500-8-8.500-9.500 7-1.500 8.500-9.500z" fill="#fff"/></svg></div><div class="wd"><span style="--i:0">U</span><span style="--i:1">n</span><span style="--i:2">r</span><span style="--i:3">e</span><span style="--i:4">a</span><span style="--i:5">l</span></div></div>
 <div id="scroll"><main id="app"><h1>Unreal Fitness</h1><p class="mute">Deine Daten werden geladen …</p></main></div>
 <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
 <div class="shade" id="shade"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
@@ -719,7 +739,11 @@ document.addEventListener('change',e=>ui.sheet&&e.target.tagName==='SELECT'&&liv
 const hot=window.claude?.hot;
 function snap(){hot?.snapshot?.(()=>({tab:ui.tab,date:ui.date,demo:!!demo,sheet:ui.sheet,ai,f:Object.fromEntries([...$('sheet').querySelectorAll('input:not([type=file]):not([type=password]),select,textarea')].map(x=>[x.id,x.value]))}))}
 let pendSheet=null;
-const start=d=>{if(d?.tab&&V[d.tab]){ui.tab=d.tab;ui.date=d.date||null;if(d.demo)A.demo();pendSheet=d.sheet?d:null}snap();render();boot().finally(()=>{});
+/* Öffnungsanimation: danach weg, Antippen überspringt sie, nach einem Update im laufenden Betrieb entfällt sie */
+const splash=$('splash'),unsplash=()=>splash.remove();
+splash.addEventListener('animationend',e=>{if(e.animationName==='sgone')unsplash()});splash.addEventListener('click',unsplash);setTimeout(unsplash,2600);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)unsplash();
+const start=d=>{if(d)unsplash();if(d?.tab&&V[d.tab]){ui.tab=d.tab;ui.date=d.date||null;if(d.demo)A.demo();pendSheet=d.sheet?d:null}snap();render();boot().finally(()=>{});
   if(pendSheet){let n=0;const go=()=>{if(mode==='load'&&!demo){if(n++<60)setTimeout(go,250);return}try{open(pendSheet.sheet.n,pendSheet.sheet.a);for(const i in pendSheet.f)if($(i))$(i).value=pendSheet.f[i];ai=pendSheet.ai;live();paintAI()}catch(e){close()}};go()}};
 /* Nach Mitternacht wieder geöffnet: „Heute“ nachziehen */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
