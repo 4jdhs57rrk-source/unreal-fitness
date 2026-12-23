@@ -575,7 +575,7 @@ goal(){const P=prof();
 let shown='';
 const page=t=>(demo?'<div class="note"><span>Beispieldaten. Nichts davon wird gespeichert.</span><button class="pill" data-a="undemo">Beenden</button></div>':'')+V[t]();
 function render(quiet){
-  if(!$('pager'))paintTabs();
+  if(!$('pager'))paintTabs(quiet);
   if(mode==='load'&&!demo){shown='';$('app').innerHTML=`<h1>Unreal Fitness</h1><p class="mute" style="margin-top:8px">${loadMsg||'Deine Daten werden geladen …'}</p>`;return}
   const html=page(ui.tab);
   if(html===shown)return;const f=document.activeElement?.closest?.('#app')&&document.activeElement.id,go=MO&&!quiet&&shown&&!$('splash')?motion():null;shown=html;$('app').innerHTML=html;if(f)$(f)?.focus({preventScroll:true});
@@ -584,17 +584,18 @@ function render(quiet){
 
 /* ---------- Bewegung ---------- */
 const MO=!matchMedia('(prefers-reduced-motion:reduce)').matches,EO='cubic-bezier(.16,1,.3,1)',ORD=['body','gym','food','goal'];
-let seen={},hero0=null;
+let seen={},hero0=null,slideTo,endSlide;
 const an=(e,k,o)=>{if(MO&&e?.animate)try{return e.animate(k,{duration:420,easing:EO,fill:'backwards',...o})}catch(x){}};
 const heroEl=()=>$('app').querySelector('.two .stage,.two .card,.two .list,.card,.list');
 /* Leiste: Markierung bleibt bestehen und fließt zum neuen Platz */
-function paintTabs(){const t=$('tabs');
+function paintTabs(quiet){const t=$('tabs');
   if(!t.firstChild)t.innerHTML='<span class="ind"><i></i></span>'+[['body','Körper'],['gym','Training'],['food','Essen'],['goal','Ziele']].map(([k,l])=>`<button data-a="tab" data-v="${k}">${ic(k)}${l}</button>`).flatMap((h,i)=>i===2?[`<button class="add" data-a="add" aria-label="Eintragen">${ic('plus')}</button>`,h]:[h]).join('');
-  const old=t.querySelector('[aria-current]'),b=t.querySelector(`[data-v=${ui.tab}]`);if(old!==b){old?.removeAttribute('aria-current');b.setAttribute('aria-current','page')}placeInd(b,old&&old!==b)}
+  const old=t.querySelector('[aria-current]'),b=t.querySelector(`[data-v=${ui.tab}]`);if(old!==b){old?.removeAttribute('aria-current');b.setAttribute('aria-current','page')}placeInd(b,!quiet&&old&&old!==b)}
 function placeInd(b,flow){const d=$('tabs').querySelector('.ind'),x=b.offsetLeft;if(!b.offsetWidth)return;
   if(d.dataset.x===undefined){d.style.transition='none';requestAnimationFrame(()=>requestAnimationFrame(()=>d.style.transition=''))}
   const far=Math.abs(x-(+d.dataset.x||0))/b.offsetWidth;d.style.width=b.offsetWidth+'px';d.style.transform=`translateX(${x}px)`;d.dataset.x=x;
-  if(flow){const k=1+Math.min(.6,far*.17);an(d.firstChild,[{transform:'scale(1)'},{transform:`scale(${k},${1-(k-1)*.5})`,offset:.22},{transform:'scale(.95,1.05)',offset:.62},{transform:'scale(1)'}],{duration:480,easing:'ease-out'});an(b.querySelector('svg'),[{transform:'scale(.8)'},{transform:'scale(1.18)',offset:.5},{transform:'scale(1)'}],{duration:440,easing:'ease-out'})}}
+  if(flow)squish(b,far)}
+function squish(b,far,ms=480){const d=$('tabs').querySelector('.ind');const k=1+Math.min(.6,far*.17);an(d.firstChild,[{transform:'scale(1)'},{transform:`scale(${k},${1-(k-1)*.5})`,offset:.22},{transform:'scale(.95,1.05)',offset:.62},{transform:'scale(1)'}],{duration:ms,easing:'ease-out'});an(b.querySelector('svg'),[{transform:'scale(.8)'},{transform:'scale(1.18)',offset:.5},{transform:'scale(1)'}],{duration:440,easing:'ease-out'})}
 /* Schieber in Auswahlleisten und Wochenansicht */
 const segCap=q=>[...q.querySelectorAll('.seg,.week')].map(e=>{const p=e.querySelector('[aria-pressed=true]');return{k:e.children.length+(e.children[0]?.dataset.a||''),x:p?.offsetLeft,w:p?.offsetWidth}});
 const segPlay=(q,C)=>[...q.querySelectorAll('.seg,.week')].forEach((e,i)=>{const p=e.querySelector('[aria-pressed=true]'),c=C[i];if(!p||!c||c.x==null||c.k!==e.children.length+(e.children[0]?.dataset.a||''))return;const dx=c.x-p.offsetLeft;if(Math.abs(dx)<2)return;an(p,[{transform:`translateX(${dx}px)`},{transform:`translateX(${dx*.35}px) scale(1.18,.9)`,offset:.3},{transform:'none'}],{pseudoElement:'::before',duration:400})});
@@ -626,20 +627,25 @@ function enter(dir){const app=$('app'),h=heroEl(),o=hero0;hero0=null;
   let i=0;app.querySelectorAll('.two>section>*,.dn').forEach(e=>{if(e!==h&&!e.contains(h)&&i<14)an(e,[{transform:`translate(${dir*18}px,22px) scale(.97)`,opacity:0},{transform:'none',opacity:1}],{duration:480,delay:50+Math.min(i++,8)*32})});
   growPlay(app,null)}
 /* Mit dem Finger über die Leiste ziehen: alle Bereiche liegen nebeneinander und laufen mit der Markierung mit */
-{const t=$('tabs');let x0=null,drag=false,near=null,end=0,pos=0,goal=0,raf=0,last=0,B=[];const d=()=>t.querySelector('.ind');
+{const t=$('tabs');let x0=null,drag=false,near=null,end=0,pos=0,goal=0,raf=0,last=0,B=[],tw=null;const d=()=>t.querySelector('.ind');
   /* Platz der Markierung in Seiten umrechnen; über dem Plus geht es gleichmäßig weiter */
   const pageAt=p=>{for(let i=0;i<3;i++){const a=B[i].offsetLeft,b=B[i+1].offsetLeft;if(p<=b)return i+(p-a)/(b-a)}return 3};
   const put=()=>{d().style.transform=`translateX(${pos}px)`;d().dataset.x=pos;const k=$('track');if(k)k.style.transform=`translateX(${-pageAt(pos)*25}%)`};
   const build=()=>{if($('pager')||$('splash')||mode==='load'&&!demo)return;const g=document.createElement('div'),keep=ui.date,top=$('scroll').scrollTop;g.id='pager';g.setAttribute('aria-hidden','true');
     g.innerHTML='<div id="track">'+ORD.map(v=>{if(v==='gym'&&ui.tab!=='gym')ui.date=null;const h=page(v);ui.date=keep;return`<div class="pane"><main${v===ui.tab?` style="transform:translateY(${-top}px)"`:''}>${h}</main></div>`}).join('')+'</div>';
     $('scroll').after(g);$('app').style.visibility='hidden'};
-  const tick=n=>{const dt=Math.min(50,n-last);last=n;pos+=(goal-pos)*(1-Math.exp(-dt/(drag?38:62)));if(!drag&&Math.abs(goal-pos)<.25)return finish();put();raf=requestAnimationFrame(tick)};
-  const finish=()=>{if(!t.classList.contains('pull'))return;cancelAnimationFrame(raf);drag=false;x0=null;pos=goal;put();const v=near?.dataset.v||ui.tab,neu=v!==ui.tab;$('pager')?.remove();$('app').style.visibility='';
+  const tick=n=>{if(tw){tw.t??=n;const q=Math.min(1,(n-tw.t)/tw.ms);pos=tw.a+(goal-tw.a)*(1-Math.pow(1-Math.pow(q,1.4),3));if(q===1)return finish();put();last=n;raf=requestAnimationFrame(tick);return}
+    const dt=Math.min(50,n-last);last=n;pos+=(goal-pos)*(1-Math.exp(-dt/(drag?38:62)));if(!drag&&Math.abs(goal-pos)<.25)return finish();put();raf=requestAnimationFrame(tick)};
+  const finish=()=>{if(!t.classList.contains('pull'))return;cancelAnimationFrame(raf);drag=false;x0=null;tw=null;pos=goal;put();const v=near?.dataset.v||ui.tab,neu=v!==ui.tab;$('pager')?.remove();$('app').style.visibility='';
     if(neu){if(v==='gym')ui.date=null;ui.tab=v}render(true);if(neu)$('scroll').scrollTop=0;B.forEach(b=>b.classList.remove('hot'));t.classList.remove('drag','pull');near=null;snap()};
   const stop=ok=>{if(x0===null)return;x0=null;if(!drag)return;drag=false;end=Date.now();t.classList.remove('drag');if(!ok){near?.classList.remove('hot');near=t.querySelector('[aria-current]');near.classList.add('hot')}goal=near.offsetLeft;if(!MO)finish()};
-  document.addEventListener('pointerdown',()=>{if(!drag)finish()},true);
+  endSlide=finish;
+  /* Tippen: dieselbe Fahrt wie beim Ziehen, nur schnell und von allein */
+  slideTo=v=>{const on=t.classList.contains('pull');if(!on&&v===ui.tab||!MO||drag)return false;B=[...t.querySelectorAll('[data-a=tab]')];const b=B.find(x=>x.dataset.v===v);if(!on){pos=+d().dataset.x||0;build();if(!$('pager'))return false}
+    cancelAnimationFrame(raf);t.classList.add('pull');B.forEach(x=>x.classList.toggle('hot',x===b));near=b;goal=b.offsetLeft;const n=Math.abs(pageAt(goal)-pageAt(pos));tw={a:pos,ms:360+70*n};squish(b,n,tw.ms+60);raf=requestAnimationFrame(tick);return true};
+  document.addEventListener('pointerdown',e=>{if(!drag&&!e.target.closest?.('[data-a=tab]'))finish()},true);
   t.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary)return;x0=e.clientX;drag=false;end=0});
-  t.addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;if(!drag){if(Math.abs(e.clientX-x0)<8)return;B=[...t.querySelectorAll('[data-a=tab]')];drag=true;near=null;pos=+d().dataset.x||0;build();t.classList.add('drag','pull');try{t.setPointerCapture(e.pointerId)}catch(q){}last=performance.now();raf=requestAnimationFrame(tick)}
+  t.addEventListener('pointermove',e=>{if(x0===null||!e.isPrimary)return;if(!drag){if(Math.abs(e.clientX-x0)<8)return;B=[...t.querySelectorAll('[data-a=tab]')];drag=true;tw=null;cancelAnimationFrame(raf);B.forEach(b=>b.classList.remove('hot'));near=null;pos=+d().dataset.x||0;build();t.classList.add('drag','pull');try{t.setPointerCapture(e.pointerId)}catch(q){}last=performance.now();raf=requestAnimationFrame(tick)}
     const w=d().offsetWidth,x=e.clientX-t.getBoundingClientRect().left-t.clientLeft;goal=Math.max(B[0].offsetLeft,Math.min(B[3].offsetLeft,x-w/2));
     const n=B.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-x)<Math.abs(a.offsetLeft+a.offsetWidth/2-x)?b:a);if(n!==near){near?.classList.remove('hot');n.classList.add('hot');if(near)navigator.vibrate?.(8);near=n;an(n.querySelector('svg'),[{transform:'scale(1)'},{transform:'scale(1.2)',offset:.4},{transform:'scale(1)'}],{duration:300})}});
   t.addEventListener('pointerup',e=>e.isPrimary&&stop(true));t.addEventListener('pointercancel',e=>e.isPrimary&&stop(false));
@@ -887,7 +893,7 @@ document.addEventListener('change',e=>{const t=e.target.dataset.k,v=e.target.val
 const putFood=(list,meal)=>{const k=at(),o={};list.forEach(x=>{o[uid()]={...Object.fromEntries(NK.map(n=>[n,Math.round((+x[n]||0)*10)/10])),name:x.name,g:x.g||0,meal,at:Date.now()}});save('day-'+k,{food:o});close();toast(list.length>1?list.length+' Einträge gesichert':'Gesichert',()=>save('day-'+k,{food:Object.fromEntries(Object.keys(o).map(i=>[i,null]))}))};
 const formFood=()=>({name:$('m-name').value.trim()||'Eigener Eintrag',...Object.fromEntries(NK.map(n=>[n,val($('m-'+n).value)]))});
 const A={
-tab:(v,b,keep)=>{if(v==='gym'&&!keep)ui.date=null;if(v===ui.tab){render();return $('scroll').scrollTo({top:0,behavior:MO?'smooth':'auto'})}hero0=heroEl()?.getBoundingClientRect();ui.tab=v;$('scroll').scrollTop=0;render()},close:()=>close(),day:v=>{const n=shift(at(),+v);ui.date=n===today()?null:n;render()},date:v=>{ui.date=v===today()?null:v;render()},
+tab:(v,b,keep)=>{if(b&&slideTo(v))return;endSlide();if(v==='gym'&&!keep)ui.date=null;if(v===ui.tab){render();return $('scroll').scrollTo({top:0,behavior:MO?'smooth':'auto'})}hero0=heroEl()?.getBoundingClientRect();ui.tab=v;$('scroll').scrollTop=0;render()},close:()=>close(),day:v=>{const n=shift(at(),+v);ui.date=n===today()?null:n;render()},date:v=>{ui.date=v===today()?null:v;render()},
 muscle:v=>open('muscle',{v}),ex:v=>open('ex',{v}),ranks:()=>open('ranks'),profile:()=>open('profile'),calc:()=>open('calc'),goal:v=>open('goal',{v}),daygoal:()=>open('daygoal'),plan:v=>open('plan',{v}),ownplan:v=>open('ownplan',{v}),newex:()=>open('newex'),
 add:()=>{if(ui.tab==='body')ui.date=null;open('add')},
 log:v=>{if(ui.tab==='body')ui.date=null;v&&exBy(v)?open('log',{v}):open('pick',{v:'k'})},picktab:v=>open('pick',{v}),best:()=>open('best'),week:()=>open('week'),dtype:()=>open('dtype'),nutri:()=>open('nutri'),
