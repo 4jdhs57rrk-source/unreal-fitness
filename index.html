@@ -52,6 +52,12 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 124px}
 .ladder{display:flex;gap:4px;padding:16px 10px 4px}
 .ladder span{flex:1;font-size:13px;text-align:center;color:var(--mute)}.ladder i{display:block;height:8px;border-radius:4px;background:var(--k);opacity:.32}
 .ladder .on i{opacity:1}
+/* Freunde */
+#sheet:focus-visible{outline:none}
+.tr{display:flex;gap:10px;align-items:center}.pl{width:30px;height:30px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;background:#48484a;color:#fff}.pl.p1{background:#ffd633;color:#000}.pl.p2{background:#d5d5dc;color:#000}.pl.p3{background:#e0763c;color:#000}.row.me{background:#ffffff14}
+.cupx{width:84px;height:84px;margin:6px auto 0;color:#ffd633}.cupx svg{width:100%;height:100%;fill:#ffd63326;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}.vs strong{font-size:44px;letter-spacing:-.03em;line-height:1}.vs>span{overflow-wrap:anywhere;font-weight:600}
+.du{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 18px;gap:2px 12px;position:relative}.du+.du{border-top:1px solid var(--line)}.du p{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mute)}.du span{color:var(--mute)}.du span:last-child{text-align:right}.du .win{color:#fff;font-weight:700}
 /* Aufgeräumt */
 .stack>.inp,.find .inp{margin-top:0}.stack>.seg+.inp{margin-top:14px}.note .pill{flex:none}
 .row>svg[viewBox="0 0 24 24"]{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}[hidden]{display:none!important}
@@ -376,7 +382,7 @@ Mate-Limonade|20|0|5|0|0|5|0|500|20`.split('\n').map(l=>{const[n,...r]=l.split('
 const NK=['kcal','p','c','f','fib','sug','salt','caf'],NL=['Kalorien (kcal)','Eiweiß (g)','Kohlenhydrate (g)','Fett (g)','Ballaststoffe (g)','Zucker (g)','Salz (g)','Koffein (mg)'];
 const MEALS={b:'Frühstück',l:'Mittagessen',d:'Abendessen',s:'Snacks'};
 const DEF={sex:'m',bw:75,plan:{0:'train',1:'rest',2:'train',3:'rest',4:'train',5:'rest',6:'rest'},goals:{train:{kcal:2700,p:150,c:345,f:80},rest:{kcal:2300,p:150,c:245,f:80}},custom:{}};
-const IC={plus:'<path d="M12 5v14M5 12h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',body:'<circle cx="12" cy="4.5" r="2.5"/><path d="M5 10h14M12 9v6M12 15l-4 7M12 15l4 7"/>',gym:'<path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/>',food:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16.500 8.500v7"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 018 0M12 11l1.500-2"/>',heart:'<path d="M12 20.300S3.500 15.500 3.500 9.600A4.600 4.600 0 0112 7.200a4.600 4.600 0 018.500 2.400c0 5.900-8.500 10.700-8.500 10.700z"/><path d="M6.500 12h3l1.500-2.500 2 4.500 1.300-2h3.200"/>',goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
+const IC={plus:'<path d="M12 5v14M5 12h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',body:'<circle cx="12" cy="4.5" r="2.5"/><path d="M5 10h14M12 9v6M12 15l-4 7M12 15l4 7"/>',gym:'<path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/>',food:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16.500 8.500v7"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 018 0M12 11l1.500-2"/>',cup:'<path d="M8 4h8v6a4 4 0 01-8 0z"/><path d="M8 6H4.500c0 3 1.200 5 3.700 5M16 6h3.500c0 3-1.200 5-3.700 5M12 14v4M8.500 20h7M10 18h4"/>',heart:'<path d="M12 20.300S3.500 15.500 3.500 9.600A4.600 4.600 0 0112 7.200a4.600 4.600 0 018.500 2.400c0 5.900-8.500 10.700-8.500 10.700z"/><path d="M6.500 12h3l1.500-2.500 2 4.500 1.300-2h3.200"/>',goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 /* Markus: ein Arm, gespiegelt; Zustände idle, work, done über die Klasse */
 const markus=(m='')=>{const arm=`<path d="M166 134C184 128 206 136 218 150C227 162 222 178 208 179C194 181 176 177 164 170Z" fill="url(#mkU)"/><path class="bi" d="M170 146C174 126 200 122 210 141C213 152 204 160 192 160C180 161 169 156 170 146Z" fill="url(#mkB)"/><g class="fore"><g class="w"><rect x="176" y="96" width="58" height="7" rx="3.500" fill="#dcdce6"/><rect x="170" y="82" width="13" height="35" rx="5" fill="url(#mkM)"/><rect x="227" y="82" width="13" height="35" rx="5" fill="url(#mkM)"/></g><g class="bar2"><path d="M197 78q0-5 5-5h8q5 0 5 5v14h-18z" fill="#6b3d25"/><path d="M200 79h5M207 84h5" stroke="#a56b45" stroke-width="2.500" stroke-linecap="round"/><path d="M195 84l3.700 3.500 3.700-3.500 3.600 3.500 3.700-3.500 3.600 3.500 3.700-3.500v20h-22z" fill="#c45bff"/></g><path d="M198 165C193 148 194 132 197 116L216 116C222 131 229 148 227 164C224 180 203 181 198 165Z" fill="url(#mkS)"/><path d="M197 114H216.200L219 124.500Q207 129 195.300 124.500Z" fill="#8f45f5"/><rect x="193" y="89" width="27" height="25" rx="10" fill="url(#mkB)"/><path d="M200 91v8M206.500 90.500v9M213 91v8" stroke="#c97a52" stroke-width="2" stroke-linecap="round"/></g>`,cap=`<path d="M153 133C170 129 189 136 192 153C193 167 183 175 173 173C164 168 155 152 153 133Z" fill="url(#mkB)"/>`;
@@ -523,11 +529,12 @@ const TY={train:'Training',rest:'Ruhetag',own:'Eigene'};
 /* ---------- Ansichten ---------- */
 const inits=n=>n.trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').toUpperCase();
 const ava=(st=stats())=>{const n=prof().name||'';return`<button class="ava" id="ava" data-a="profile" aria-label="Profil öffnen" style="--k:${st.n?RANKS[rk(st.total)][1]:'#58585c'}">${n?esc(inits(n)):ic('user')}</button>`};
+const cup=st=>`<div class="tr"><button class="circ" data-a="friends" aria-label="Freunde und Rangliste">${ic('cup')}</button>${ava(st)}</div>`;
 const dnav=()=>`<div style="display:flex;gap:8px"><button class="circ" data-a="day" data-v="-1" aria-label="Tag zurück">${ic('l')}</button><button class="circ" data-a="day" data-v="1" aria-label="Tag vor">${ic('r')}</button></div>`;
 const V={
 body(){const st=stats(),i=rk(st.total),has=st.n>0;
   const lst=Object.keys(MUS).map(m=>({m,...st.mus[m]})).sort((a,b)=>b.sc-a.sc);
-  return`<div class="top"><div><h1>Hallo${st.P.name?' '+esc(st.P.name):''}</h1>${st.P.name?'':'<button class="link mute" style="padding:0" data-a="profile">Wie heißt du?</button>'}</div>${ava(st)}</div>
+  return`<div class="top"><div><h1>Hallo${st.P.name?' '+esc(st.P.name):''}</h1>${st.P.name?'':'<button class="link mute" style="padding:0" data-a="profile">Wie heißt du?</button>'}</div>${cup(st)}</div>
   <div class="two"><section class="stage" style="--ac:${has?RANKS[i][1]:'#55555c'}"><div class="hd">${gem(has?i:-1,54)}<div style="flex:1"><strong>${has?RANKS[i][0]:'Noch kein Rang'}</strong>${has?'<span class="mute sm">Gesamtrang</span>':''}</div></div>
   <div class="bodies">${figure(FR,st,'Vorderseite')}${figure(BK,st,'Rückseite')}</div>
   <div class="ladder">${RANKS.map((r,n)=>`<span class="${has&&n<=i?'on':''}" style="--k:${r[1]}"><i title="${r[0]}"></i></span>`).join('')}</div></section>
@@ -535,7 +542,7 @@ body(){const st=stats(),i=rk(st.total),has=st.n>0;
   <div class="list"><button class="fold" id="fold" data-a="fold" aria-expanded="${ui.fold}"><span style="flex:1"><h2>Muskeln und Ränge</h2></span>${ic('r')}</button>${ui.fold?`<div class="legend">${RANKS.map(x=>`<span style="--k:${x[1]}"><i></i>${x[0]}</span>`).join('')}</div><button class="link" style="padding:0 18px" data-a="ranks">So zählt der Rang</button>`:''}</div>${ui.fold?`<div class="list" style="margin-top:12px">${lst.map(x=>{const n=x.by?rk(x.sc):-1;return`<button class="row" data-a="muscle" data-v="${x.m}">${gem(n,34)}<span class="g"><b>${MUS[x.m]}</b><span class="bar" style="display:block;--k:${n<0?'transparent':RANKS[n][1]}"><i style="width:${x.by?prog(x.sc):0}%"></i></span></span><span style="font-weight:600;color:${n<0?'var(--mute)':RANKS[n][1]}">${n<0?'Offen':RANKS[n][0]}</span></button>`}).join('')}</div>`:''}</section></div>`},
 gym(){const k=at(),st=stats(),S=items(day(k).sets),K=items(day(k).cardio),mon=shift(k,-wd(k)),dq=dayRank(k,st.P),gr={};S.forEach(s=>(gr[s.ex]??=[]).push(s));
   const vol=S.reduce((a,s)=>{const e=exBy(s.ex);return a+(e&&(e.k==='kg'||e.k==='hand')?s.kg*s.r*(e.k==='hand'?2:1):0)},0);
-  return`<div class="top"><h1>Training</h1>${ava(st)}</div>
+  return`<div class="top"><h1>Training</h1>${cup(st)}</div>
   <div class="card" style="padding:8px"><button class="calh" data-a="cal" aria-label="Monatsübersicht öffnen">${dt(k).toLocaleDateString('de-DE',{month:'long',year:'numeric'})}<span>Übersicht ${ic('r')}</span></button><div class="week">${[0,1,2,3,4,5,6].map(n=>{const d=shift(mon,n),q=dayRank(d,st.P);return`<button data-a="date" data-v="${d}" aria-pressed="${d===k}" ${q<0?'':`class="has" style="--k:${RANKS[q][1]}"`} aria-label="${dt(d).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}${q<0?'':', Rang '+RANKS[q][0]}">${WD[n].slice(0,2)}<b class="num">${dt(d).getDate()}</b><em>${d===today()?'Heute':''}</em></button>`}).join('')}</div></div>
   <div class="two" style="margin-top:20px"><section><div class="sec" style="margin-top:0"><div><h2>${[-1,0,1].some(n=>shift(today(),n)===k)?nice(k):WD[wd(k)]}</h2><span class="sm">${dt(k).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</span></div>${dq<0?'':`<div class="num" style="text-align:right"><b style="color:${RANKS[dq][1]};font-size:17px">${RANKS[dq][0]}</b>${vol?`<br><span class="mute sm">${nf(vol)} kg</span>`:''}</div>`}</div>
   ${S.length||K.length?`<div class="list">${Object.entries(gr).map(([id,a])=>{const e=exBy(id);return`<div class="sw"><button class="row" data-a="log" data-v="${esc(id)}">${gem(rk(Math.max(...a.map(s=>e?score(e,s,st.P):0))),34)}<span class="g"><b>${esc(e?.name||'Übung')}</b><br><span class="mute num sm">${a.map(s=>setTxt(e,s)).join(', ')}</span></span></button><button class="del" data-a="delgroup" data-v="${esc(id)}" aria-label="${esc(e?.name||'Übung')} löschen">Löschen</button></div>`}).join('')}${K.map(x=>{const c=caBy(x.c),n=esc(c?.n||'Ausdauer');return`<div class="sw"><button class="row" data-a="editcardio" data-v="${esc(x.id)}"><span class="hrt" style="--k:${RANKS[rk(caSc([x]))][1]}">${ic('heart')}</span><span class="g"><b>${n}</b><br><span class="mute num sm">${caTxt(x)}</span></span></button><button class="del" data-a="delcardio" data-v="${esc(x.id)}" aria-label="${n} löschen">Löschen</button></div>`}).join('')}</div>`:'<div class="card mute">Noch kein Training</div>'}
@@ -570,6 +577,20 @@ const readGoal=()=>({kcal:Math.round(val($('g-kcal').value)),p:Math.round(val($(
 const CHK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const mealNow=()=>{const h=new Date().getHours();return h<11?'b':h<15?'l':h<18?'s':'d'};
 const SH={
+friends(){const a=ui.sheet.a,v=a.v||'rank',F=mates();
+  const foot=`<button class="btn" data-a="invite">${F.length?'Meinen Stand schicken':'Freund einladen'}</button><div class="links"><button class="link" data-a="pastecode">Code einfügen</button></div>`;
+  if(!F.length)return head('Freunde')+`<div class="stack"><div class="cupx">${ic('cup')}</div><p style="text-align:center">Schickt euch gegenseitig euren Code und messt euch.</p>${foot}</div>`;
+  const all=[mySum(),...F],ids=v==='ex'?[...EX.filter(e=>all.some(o=>o.b[e.id])).map(e=>({k:'b',id:e.id,n:e.name,e})),...CARDIO.filter(c=>all.some(o=>o.c[c.id])).map(c=>({k:'c',id:c.id,n:c.n}))].sort((x,y)=>ABC(x.n,y.n)):[];
+  const cnt=x=>all.filter(o=>o[x.k][x.id]).length,sel=ids.find(x=>x.k+x.id===a.x)||[...ids].sort((x,y)=>cnt(y)-cnt(x))[0];
+  const val=o=>v==='rank'?o.total:v==='act'?act(o):sel&&o[sel.k][sel.id]?(sel.k==='b'?o.b[sel.id].m:o.c[sel.id].km*1e4+o.c[sel.id].min):-1;
+  const txt=o=>v==='rank'?`<b style="color:${RANKS[rk(o.total)][1]}">${RANKS[rk(o.total)][0]}</b>`:v==='act'?daysTxt(act(o)):sel.k==='b'?setTxt(sel.e,o.b[sel.id]):caBest(o.c[sel.id]);
+  const R=all.map(o=>({o,y:val(o)})).filter(x=>x.y>=0).sort((x,y)=>y.y-x.y);
+  return head('Freunde')+`<div class="stack"><div class="seg">${[['rank','Rang'],['act','Aktivität'],['ex','Übung']].map(([k,l])=>`<button data-a="ftop" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>${v==='ex'&&sel?`<div class="ml" style="justify-content:center"><select id="f-x" aria-label="Übung" style="max-width:100%">${ids.map(x=>`<option value="${x.k+x.id}" ${x===sel?'selected':''}>${x.n}</option>`).join('')}</select></div>`:''}
+  <div class="list">${R.map(({o,y})=>{const n=1+R.filter(x=>x.y>y).length;return`<${o.me?'div':'button'} class="row ${o.me?'me':''}" ${o.me?'':`data-a="duel" data-v="${esc(o.id)}"`}><span class="pl p${n}">${n}</span><span class="g"><b>${o.me?'Du':esc(o.name)}</b>${!o.me&&since(o)?`<br><span class="mute sm">${since(o)}</span>`:''}</span><span class="num">${txt(o)}</span></${o.me?'div':'button'}>`}).join('')}</div>${foot}</div>`},
+duel({v}){const f=mates().find(x=>x.id===v);if(!f)return head('Freunde');const a=mySum(),L=duels(a,f),x=L.filter(d=>d[1]>d[2]).length,y=L.filter(d=>d[2]>d[1]).length;
+  return head('Battle')+`<div class="stack"><div class="card vs"><span>${gem(rk(a.total),44)}<br>Du</span><strong class="num">${x} : ${y}</strong><span>${gem(rk(f.total),44)}<br>${esc(f.name)}</span></div><div class="list num">${L.map(([n,p,q,t])=>`<div class="du"><p>${n}</p><span class="${p>=q?'win':''}">${t(a)}</span><span class="${q>=p?'win':''}">${t(f)}</span></div>`).join('')}</div>${since(f)?`<p class="mute sm" style="text-align:center">${esc(f.name)}: ${since(f)}</p>`:''}<button class="btn red" data-a="delmate" data-v="${esc(v)}">Freund entfernen</button></div>`},
+code({t}){return head(t?'Code verschicken':'Code einfügen')+`<div class="stack"><textarea id="f-code" class="inp" style="min-height:130px" autocomplete="off" aria-label="Code" placeholder="Nachricht deines Freundes hier einfügen" ${t?'readonly':''}>${esc(t||'')}</textarea>${t?'<p class="mute sm">Kopiere den Text und schick ihn deinem Freund.</p>':'<button class="btn" data-a="addmate">Hinzufügen</button>'}</div>`},
+incoming({code}){const o=rdCode(code);return head('Battle')+`<div class="stack" style="text-align:center">${gem(rk(o.total),72).replace('style="','style="display:block;margin:auto;')}<h3>${esc(o.name)} fordert dich heraus</h3><button class="btn" data-a="accept">Annehmen</button>${matchMedia('(display-mode:standalone)').matches?'':'<p class="mute sm">Nutzt du die App vom Home-Bildschirm? Dann kopiere stattdessen die Nachricht und tippe dort auf Pokal, „Code einfügen“.</p>'}</div>`},
 key(){return head('Markus freischalten')+`<div class="stack"><ol style="margin:0;padding-left:22px;line-height:1.6"><li>In der <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color:#fff">Claude Console</a> anmelden</li><li>Unter Billing ein kleines Guthaben aufladen</li><li>Unter API Keys einen Schlüssel erstellen und kopieren</li><li>Hier einfügen und sichern</li></ol><label class="fld">API-Schlüssel<input id="k-key" type="password" autocomplete="off" placeholder="${getKey()?'Neuen Schlüssel einfügen':'sk-ant-…'}"></label><button class="btn" data-a="savekey">Sichern</button>${getKey()?'<button class="btn red" data-a="delkey">Schlüssel entfernen</button>':''}<p class="mute sm">Der Schlüssel bleibt auf diesem Gerät und geht nur an Anthropic. Setz dir in der Console ein Ausgabenlimit.</p></div>`},
 cal({v}){const[y,m]=v.split('-').map(Number),P=prof(),all=Object.fromEntries(exAll().map(e=>[e.id,e])),T=today(),N=new Date(y,m,0).getDate(),off=(new Date(y,m-1,1).getDay()+6)%7;
   const D=Array.from({length:N},(_,i)=>{const d=v+'-'+String(i+1).padStart(2,'0');return{d,n:i+1,q:dayRank(d,P,all)}}),W=D.filter(x=>x.q>=0),top=W.length?Math.max(...W.map(x=>x.q)):-1;
@@ -728,6 +749,36 @@ async function lookup(code){
   finally{clearTimeout(to)}
 }
 
+/* ---------- Freunde: kein Server, jeder schickt seinen Stand als Code ---------- */
+const APP='https://4jdhs57rrk-source.github.io/unreal-fitness/';
+const gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+/* eigener Stand; Essen und Körpergewicht bleiben draußen */
+function mySum(){const st=stats(),T=today(),P=st.P,b={},c={};let bits=0;
+  for(const id in st.best){const x=st.best[id];if(!x.e.own)b[id]={kg:+x.s.kg||0,r:+x.s.r||0,sc:Math.min(1,x.sc),m:measure(x.e,x.s,P)}}
+  dates().forEach(k=>{const K=items(day(k).cardio),n=gap(k,T);K.forEach(x=>{if(caBy(x.c)){const o=c[x.c]??={min:0,km:0};o.min=Math.max(o.min,+x.min||0);o.km=Math.max(o.km,+x.km||0)}});if(n>=0&&n<30&&(K.length||items(day(k).sets).length))bits|=1<<n});
+  return{me:true,id:P.fid||'me',name:P.name||'Du',t:T,total:Math.min(1,st.total),bits,b,c}}
+const mkCode=o=>{const n2=x=>+(+x).toFixed(2);return'UF1'+btoa(['1',o.id,encodeURIComponent(o.name),o.t,Math.round(o.total*1000),o.bits.toString(36),Object.entries(o.b).map(([i,x])=>[i,n2(x.kg),x.r,Math.round(x.sc*100),n2(x.m)].join()).join(';'),Object.entries(o.c).map(([i,x])=>[i,x.min,n2(x.km)].join()).join(';'),'x'].join('|')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+/* fremder Text: alles prüfen, nur bekannte Übungen und sinnvolle Zahlen übernehmen */
+function rdCode(t){try{
+  const c=String(t).match(/UF1([\w-]{20,6000})/)?.[1];if(!c)return null;const F=atob(c.replace(/-/g,'+').replace(/_/g,'/')).split('|');
+  if(F.length!==9||F[0]!=='1'||F[8]!=='x'||!/^[a-z0-9]{6,20}$/.test(F[1])||!/^\d{4}-\d\d-\d\d$/.test(F[3])||isNaN(dt(F[3])))return null;
+  const z=(x,m)=>{const n=Number(x);return isFinite(n)&&n>=0?Math.min(n,m):0},b={},k={},name=decodeURIComponent(F[2]).trim().slice(0,30);if(!name)return null;
+  F[6].split(';').forEach(l=>{const[i,kg,r,sc,m]=l.split(',');if(EX.some(e=>e.id===i))b[i]={kg:z(kg,1000),r:z(r,3600),sc:z(sc,100)/100,m:z(m,5000)}});
+  F[7].split(';').forEach(l=>{const[i,min,km]=l.split(',');if(caBy(i))k[i]={min:z(min,1440),km:z(km,1000)}});
+  return{id:F[1],name,t:F[3]>today()?today():F[3],total:z(F[4],1000)/1000,bits:z(parseInt(F[5],36),2**30-1),b,c:k}}catch(e){return null}}
+const mates=()=>Object.entries(prof().friends||{}).filter(x=>x[1]).map(([id,v])=>{const o=rdCode(v.code);return o&&{...o,id}}).filter(Boolean);
+/* Trainingstage der letzten 30 Tage, vom Stand des Codes auf heute gerechnet */
+const act=o=>{const a=Math.max(0,gap(o.t,today()));let n=0;for(let i=0;i+a<30;i++)if(o.bits&1<<i)n++;return n};
+const daysTxt=n=>n===1?'1 Tag':n+' Tage',caBest=x=>x.km?nf(x.km,2)+' km':nf(x.min)+' Min.';
+const since=o=>{const n=gap(o.t,today());return n<=0?'':n===1?'Stand gestern':'Stand '+dt(o.t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
+/* alles, worin sich zwei messen: [Name, mein Wert, sein Wert, Text] */
+function duels(a,f){const L=[['Gesamtrang',a.total,f.total,o=>RANKS[rk(o.total)][0]],['Trainiert in 30 Tagen',act(a),act(f),o=>daysTxt(act(o))]];
+  EX.filter(e=>a.b[e.id]&&f.b[e.id]).sort((x,y)=>ABC(x.name,y.name)).forEach(e=>L.push([e.name,a.b[e.id].m,f.b[e.id].m,o=>setTxt(e,o.b[e.id])]));
+  CARDIO.filter(c=>a.c[c.id]&&f.c[c.id]).sort((x,y)=>ABC(x.n,y.n)).forEach(c=>{const u=a.c[c.id].km&&f.c[c.id].km?'km':'min';L.push([c.n,a.c[c.id][u],f.c[c.id][u],o=>u==='km'?nf(o.c[c.id].km,2)+' km':nf(o.c[c.id].min)+' Min.'])});return L}
+function addMate(t){const o=rdCode(t);if(!o){toast('Darin ist kein gültiger Code');return false}if(o.id===prof().fid){toast('Das ist dein eigener Code');return false}
+  if(!prof().friends?.[o.id]&&mates().length>=50){toast('Mehr als 50 Freunde gehen nicht');return false}
+  const old=prof().friends?.[o.id];save('profile',{friends:{[o.id]:{code:'UF1'+String(t).match(/UF1([\w-]+)/)[1]}}});open('friends',{v:'rank'});toast(old?o.name+' ist aktualisiert':o.name+' ist dabei');return true}
+
 /* ---------- Rangaufstieg ---------- */
 function party(ups,b,n){
   const[u]=ups,R=RANKS[u.n],P=FR[u.m]?FR:BK,one={mus:Object.fromEntries(Object.keys(MUS).map(m=>[m,m===u.m?n.mus[m]:{sc:0,by:null}]))},tot=b.n&&rk(n.total)>rk(b.total);
@@ -765,7 +816,15 @@ scan:()=>{const m=$('f-meal')?.value||ui.sheet?.a.m;open('scan',{m:MEALS[m]?m:me
 sccode(){const c=$('sc-c').value.replace(/\D/g,'');if(!eanOk(c))return toast('Diese Nummer stimmt nicht. Bitte noch einmal prüfen.');stopCam();lookup(c)},
 amt(v){$('po-g').value=v;live()},
 addprod(){const x=ui.sheet.a.x,g=val($('po-g').value);if(!g||g>10000)return toast('Bitte eine Menge eintragen');putFood([{name:x.n,g,...Object.fromEntries(NK.map((n,i)=>[n,x.v[i]*g/100]))}],$('f-meal').value)},
-weigh:()=>open('weigh'),
+weigh:()=>open('weigh'),friends:()=>open('friends',{v:'rank'}),ftop:v=>open('friends',{v}),duel:v=>open('duel',{v}),
+async invite(){if(demo)return toast('Beende zuerst das Beispiel');if(!prof().name){open('profile');return toast('Trag zuerst deinen Namen ein')}
+  if(!prof().fid)save('profile',{fid:uid()});const t=`Battle mich in Unreal Fitness! Kopiere diese Nachricht und tippe in der App auf den Pokal, dann auf „Code einfügen“.\n${APP}#f=${mkCode(mySum())}`;
+  if(navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(t);toast('Kopiert. Schick es deinem Freund')}catch(e){open('code',{t})}},
+async pastecode(){if(demo)return toast('Beende zuerst das Beispiel');let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(rdCode(t)&&rdCode(t).id!==prof().fid)return addMate(t);open('code')},
+addmate:()=>addMate($('f-code').value),accept(){addMate(ui.sheet.a.code)},
+delmate(v){const o=prof().friends[v];save('profile',{friends:{[v]:null}});open('friends',{v:'rank'});toast('Freund entfernt',()=>{save('profile',{friends:{[v]:o}});if(ui.sheet?.n==='friends')paintSheet()})},
+
 savew(){const w=Math.round(val($('w-kg').value)*10)/10;if(w<30||w>350)return toast('Bitte ein Gewicht zwischen 30 und 350 kg eintragen');setBw(w);close();toast('Gewicht gesichert')},
 delw(v){const o=day(v).bw;save('day-'+v,{bw:null});const L=weights();if(L.length)save('profile',{bw:L[L.length-1].y});paintSheet();toast('Eintrag gelöscht',()=>{setBw(o,v);if(ui.sheet?.n==='weigh')paintSheet()})},
 cal:()=>open('cal',{v:at().slice(0,7)}),
@@ -803,7 +862,7 @@ delkey(){try{localStorage.removeItem('unreal-fitness-key')}catch(e){}sample=null
 async copydata(){try{await navigator.clipboard.writeText(JSON.stringify({app:'unreal-fitness',data:cur()}));toast('Daten kopiert')}catch(e){toast('Kopieren wurde nicht erlaubt')}},
 async paste(){let d;try{d=JSON.parse($('b-in').value)}catch(e){}if(d?.app!=='unreal-fitness'||!isO(d.data))return toast('Das ist keine Sicherung aus dieser App');
   if(demo)return toast('Beende zuerst das Beispiel');
-  const ok={type:TY,meal:MEALS,sex:{m:1,f:1}},clean=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__'&&(v===null||isO(v)||typeof v==='number'||typeof v==='string'&&(ok[k]?Object.hasOwn(ok[k],v):v.length<200))).map(([k,v])=>[k,isO(v)?clean(v):v]));
+  const ok={type:TY,meal:MEALS,sex:{m:1,f:1}},clean=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__'&&(v===null||isO(v)||typeof v==='number'||typeof v==='string'&&(ok[k]?Object.hasOwn(ok[k],v):v.length<(k==='code'?6100:200)))).map(([k,v])=>[k,isO(v)?clean(v):v]));
   const L=Object.entries(d.data).filter(([k,v])=>/^(profile|day-\d{4}-\d\d-\d\d)$/.test(k)&&isO(v));close();
   for(const[k,v]of L){save(k,clean(v));await queue[k]}toast('Daten übernommen')},
 kstep:(t,b)=>setK(t,(val($('k-'+t).value)||prof().goals[t].kcal)+ +b.dataset.d),
@@ -814,7 +873,7 @@ demo(){const T=today(),d={profile:{bw:80,name:'Max'}},add=(n,L)=>{const k=shift(
   add(0,[['bench',120,5],['bench',115,6],['ohp',72.5,5],['lateral',16,10],['pushdown',60,8],['legraise',0,16]]);
   [[1,'laufen',52,9,1],[5,'stair',35,0,2],[9,'rad',95,38,2]].forEach(([n,c,min,km,lv])=>{const k='day-'+shift(T,-n),b=burn(caBy(c),min,km,lv);d[k]={...d[k],cardio:{c0:{c,min,km,lv,kcal:Math.round(b.kcal*80/prof().bw),mh:b.mh,at:9}}}});
   const F=[['Haferflocken',26,80,'b'],['Magerquark',8,250,'b'],['Banane',36,120,'b'],['Hähnchenbrust',0,200,'l'],['Reis',21,250,'l'],['Brokkoli',41,200,'l'],['Mandeln',48,30,'s']],o={};
-  F.forEach(([,i,g,meal],n)=>{const x=FOOD[i];o['f'+n]={name:x.n,g,meal,at:n,...Object.fromEntries(NK.map((q,j)=>[q,x.v[j]*g/100]))}});d['day-'+T].food=o;d['day-'+T].type='train';[[70,82.4],[63,82.1],[55,82.3],[48,81.6],[41,81.4],[33,81.5],[26,80.9],[19,81],[12,80.5],[5,80.2],[0,80]].forEach(([n,bw])=>{const k='day-'+shift(T,-n);d[k]={...d[k],bw}});demo=d;ui.date=null;render();$('scroll').scrollTop=0}};
+  F.forEach(([,i,g,meal],n)=>{const x=FOOD[i];o['f'+n]={name:x.n,g,meal,at:n,...Object.fromEntries(NK.map((q,j)=>[q,x.v[j]*g/100]))}});d['day-'+T].food=o;d['day-'+T].type='train';[[70,82.4],[63,82.1],[55,82.3],[48,81.6],[41,81.4],[33,81.5],[26,80.9],[19,81],[12,80.5],[5,80.2],[0,80]].forEach(([n,bw])=>{const k='day-'+shift(T,-n);d[k]={...d[k],bw}});demo=d;const S=mySum(),fr=(id,name,q,total,bits,ago,c)=>({[id]:{code:mkCode({id,name,t:shift(T,-ago),total,bits,c,b:Object.fromEntries(Object.entries(S.b).map(([i,x],n)=>{const w=q+(n%4)*.06,e=exBy(i),kg=Math.round(x.kg*w/2.5)*2.5,r=x.kg?x.r:Math.round(x.r*w);return[i,{kg,r,sc:Math.min(1,x.sc*w),m:measure(e,{kg,r},prof())}]}))})}});d.profile.friends={...fr('demo001','Lena',.96,.81,0b10110101101011011011,0,{laufen:{min:70,km:12}}),...fr('demo002','Tom',.8,.52,0b1001001,3,{laufen:{min:40,km:6},rad:{min:120,km:45}})};ui.date=null;render();$('scroll').scrollTop=0}};
 document.addEventListener('click',e=>{if(e.target===$('shade'))return close();const b=e.target.closest('[data-a]'),w=e.target.closest('.sw');
   if(w&&w.scrollLeft>8&&!b?.matches('.del'))return w.scrollTo({left:0,behavior:'smooth'});
   if(b)A[b.dataset.a]?.(b.dataset.v,b)});
@@ -835,17 +894,20 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='ai-f')$('ai-fn').textContent=t.files[0]?'Foto gewählt: '+t.files[0].name.slice(0,24):'Foto hinzufügen';
   else if(t.id==='f-meal'&&ui.sheet)ui.sheet.a.m=t.value;
   if(ui.sheet)live();snap()});
-document.addEventListener('change',e=>{if(e.target.id==='wr'){ui.wr=+e.target.value;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='f-x'){ui.sheet.a.x=e.target.value;return paintSheet()}if(e.target.id==='wr'){ui.wr=+e.target.value;render()}});
 document.addEventListener('change',e=>ui.sheet&&e.target.tagName==='SELECT'&&live());
 /* Zustand über eine neue Version retten */
 const hot=window.claude?.hot;
 function snap(){hot?.snapshot?.(()=>({tab:ui.tab,date:ui.date,demo:!!demo,sheet:ui.sheet,ai,f:Object.fromEntries([...$('sheet').querySelectorAll('input:not([type=file]):not([type=password]),select,textarea')].map(x=>[x.id,x.value]))}))}
 let pendSheet=null;
+/* Einladungslink geöffnet: erst fragen, dann übernehmen */
+const fromLink=()=>{const c=location.hash.match(/^#f=(UF1[\w-]+)$/)?.[1];if(!c||!solo)return;history.replaceState(null,'',location.pathname+location.search);if(rdCode(c))open('incoming',{code:c});else toast('Dieser Link ist unvollständig')};
+addEventListener('hashchange',()=>fromLink());
 /* Öffnungsanimation: danach weg, Antippen überspringt sie, nach einem Update im laufenden Betrieb entfällt sie */
 const splash=$('splash'),unsplash=()=>splash.remove();
 splash.addEventListener('animationend',e=>{if(e.animationName==='sgone')unsplash()});splash.addEventListener('click',unsplash);setTimeout(unsplash,2600);
 if(matchMedia('(prefers-reduced-motion:reduce)').matches)unsplash();
-const start=d=>{if(d)unsplash();if(d?.tab&&V[d.tab]){ui.tab=d.tab;ui.date=d.date||null;if(d.demo)A.demo();pendSheet=d.sheet?d:null}snap();render();boot().finally(()=>{});
+const start=d=>{if(d)unsplash();if(d?.tab&&V[d.tab]){ui.tab=d.tab;ui.date=d.date||null;if(d.demo)A.demo();pendSheet=d.sheet?d:null}snap();render();boot().finally(fromLink);
   if(pendSheet){let n=0;const go=()=>{if(mode==='load'&&!demo){if(n++<60)setTimeout(go,250);return}try{open(pendSheet.sheet.n,pendSheet.sheet.a);for(const i in pendSheet.f)if($(i))$(i).value=pendSheet.f[i];ai=pendSheet.ai;live();paintAI()}catch(e){close()}};go()}};
 /* Nach Mitternacht wieder geöffnet: „Heute“ nachziehen */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
