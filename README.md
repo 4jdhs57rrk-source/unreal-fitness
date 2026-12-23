@@ -12,7 +12,7 @@ GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
 Einträge liegen nur im Browser des Geräts. Unter „Ziele → Daten sichern und übertragen“ lassen sie sich kopieren.
 
 ## KI
-Die Nährwert-Schätzung nutzt die Claude API mit einem eigenen Schlüssel, der in der App unter „Ziele“ eingetragen wird.
+Die Nährwert-Schätzung nutzt die Claude API (Claude Haiku 5.5) mit einem eigenen Schlüssel, der in der App unter „Ziele“ eingetragen wird.
 Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreiben.
 
 ## Lokal starten
