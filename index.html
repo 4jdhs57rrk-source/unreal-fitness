@@ -109,7 +109,7 @@ const WD=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonnt
 const nice=k=>k===today()?'Heute':k===shift(today(),-1)?'Gestern':k===shift(today(),1)?'Morgen':dt(k).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long'});
 
 /* ---------- Ränge: Anteil am Unreal-Wert ---------- */
-const RANKS=[['Beginner','#a2a2a9',0],['Bronze','#d0824a',.25],['Silber','#d5dfe8',.35],['Gold','#ffc526',.47],['Platin','#3fe0cf',.58],['Diamant','#3f8cff',.69],['Elite','#3ddc63',.79],['Champion','#ff4a3d',.89],['Unreal','#d25bff',1]];
+const RANKS=[['Beginner','#a39c98',0],['Bronze','#e0763c',.25],['Silber','#f3a238',.35],['Gold','#ffd633',.47],['Platin','#74dd66',.58],['Diamant','#2dcfcf',.69],['Elite','#3f9bff',.79],['Champion','#7f7aff',.89],['Unreal','#d25bff',1]];
 const rk=s=>{let i=0;RANKS.forEach((r,n)=>{if(s+1e-6>=r[2])i=n});return i};
 const MUS={chest:'Brust',delts:'Schultern',biceps:'Bizeps',triceps:'Trizeps',forearms:'Unterarme',abs:'Bauch',obliques:'Seitlicher Bauch',traps:'Nacken und Trapez',lats:'Oberer Rücken',lowback:'Unterer Rücken',glutes:'Gesäß',quads:'Oberschenkel vorn',hams:'Oberschenkel hinten',calves:'Waden'};
 /* id, Name, Hauptmuskeln, Nebenmuskeln, Unreal-Wert (1RM/Körpergewicht bei 80 kg), Art, Bereich */
