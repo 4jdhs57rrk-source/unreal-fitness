@@ -61,8 +61,8 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 124px}
 .three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;font-size:14px}.three b{display:block;font-size:17px}
 .seg{display:flex;background:var(--card);border-radius:14px;padding:3px}.seg button{flex:1;min-height:44px;border-radius:11px;font-weight:600;font-size:15px;color:var(--mute)}.seg [aria-pressed=true]{background:#58585c;color:#fff}
 .sheet .seg{background:var(--card2)}
-.ask{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:22px;padding:16px 18px;background:linear-gradient(120deg,#ff375f,#ff7a3d);min-height:72px}
-.ask{padding-block:0;overflow:hidden}.ask .mk{width:104px;height:104px;flex:none;margin:6px -4px -14px -8px}.ask span{display:block;font-size:14px}.ask b{font-size:17px}
+.ask{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border-radius:22px;padding:16px 18px;background:linear-gradient(120deg,#3d1bb0,#9a3df0);min-height:72px}
+.ask{padding-block:0;overflow:hidden}.ask .mk{width:124px;height:124px;flex:none;margin:8px -4px -8px -8px}.ask .disc{display:none}.ask .mk .bd{clip-path:none}.ask span{display:block;font-size:14px}.ask b{font-size:17px}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .week button{min-height:66px;border-radius:16px;font-size:13px;color:var(--mute);display:grid;place-content:center;justify-items:center;gap:2px}
 .week b,.month b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:17px;color:#fff}.week .has b,.month .has b{background:var(--k);color:#000;box-shadow:0 0 14px color-mix(in srgb,var(--k) 65%,transparent)}
@@ -104,39 +104,38 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 124px}
 #wsvg{width:100%;height:150px;display:block;margin-top:10px;cursor:crosshair}
 /* Rangaufstieg */
 #party{position:fixed;inset:0;z-index:15;display:none;place-content:center;justify-items:center;text-align:center;gap:4px;padding:70px 20px 30px;overflow:hidden;background:radial-gradient(80% 60% at 50% 42%,color-mix(in srgb,var(--k) 42%,#0b0b0d),#000 85%)}#party.on{display:grid}
-#party h2{font-size:52px;letter-spacing:-.035em;line-height:1.05;color:var(--k)}#party .duo{display:flex;align-items:flex-end;justify-content:center;height:min(44vh,330px);margin:10px 0}#party .duo svg:not(.mk){height:100%;width:auto}#party .mk{width:150px;height:150px;flex:none;margin-left:-14px}
+#party h2{font-size:52px;letter-spacing:-.035em;line-height:1.05;color:var(--k)}#party .duo{display:flex;align-items:flex-end;justify-content:center;height:min(44vh,330px);margin:10px 0}#party .duo svg:not(.mk){height:100%;width:auto}#party .mk{width:172px;height:172px;flex:none;margin-left:-6px}#party .disc{fill:var(--k);opacity:.35}
 #party .btn{width:min(300px,80vw);margin-top:16px}#party .cf{position:absolute;top:-20px;width:9px;height:15px;border-radius:3px;opacity:0;z-index:-1}
 @media(prefers-reduced-motion:no-preference){#party.on h2{animation:mstar .7s cubic-bezier(.2,.9,.3,1) both}#party .mus{animation:pglow 1s ease-in-out infinite alternate}#party .cf{animation:pfall 2.8s linear infinite}
 @keyframes pglow{from{opacity:.55}to{opacity:1}}@keyframes pfall{0%{transform:translateY(0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translateY(105vh) rotate(620deg);opacity:0}}}
 /* Markus */
-.mk{display:block;overflow:visible}.mk .w,.mk .d,.mk .bar2,.mk .ea,.mk .chew{display:none}.mk.lift .a2 .w,.mk.eat .ea,.mk.eat .ea .bar2,.mk.eat .chew{display:inline}.mk.eat .a1,.mk.eat .smile{display:none}.mk.work .w,.mk.done .d{display:inline}.mk.work .i,.mk.done .i{display:none}
-.mbox{display:grid;justify-items:center;gap:2px}.mbox .mk{width:170px;height:170px}
+.mk{display:block;overflow:visible}.mk .w,.mk .d,.mk .bar2,.mk .ea,.mk .chew,.mk .flex{display:none}.mk.lift .a1 .w,.mk.eat .ea,.mk.eat .ea .bar2,.mk.eat .chew,.mk.work .w,.mk.done .d,.mk.done .flex{display:inline}.mk.eat .a1,.mk.eat .cp,.mk.eat .smile,.mk.work .i,.mk.done .i,.mk.done .hip{display:none}.mk .bd{clip-path:url(#mkC)}
+.mbox{display:grid;justify-items:center;gap:2px}.mbox .mk{width:196px;height:196px;margin-top:6px}
 .say{background:var(--card2);border-radius:20px;padding:12px 18px;text-align:center;max-width:36ch;position:relative;font-weight:500;margin-bottom:12px}
 .say::after{content:"";position:absolute;left:50%;bottom:-7px;width:16px;height:16px;margin-left:-8px;background:inherit;transform:rotate(45deg);border-radius:3px}
 .say b{font-size:26px;letter-spacing:-.02em;display:block;line-height:1.15}
 @media(prefers-reduced-motion:no-preference){
-.mk .all{transform-origin:100px 200px;animation:mbr 3.2s ease-in-out infinite}
-.mk .fore{transform-origin:172px 104px}.mk .bi{transform-origin:154px 102px}
+.mk .all{transform-origin:120px 232px;animation:mbr 3.6s ease-in-out infinite}.mk .hd{transform-origin:120px 116px;animation:mhd 7s ease-in-out infinite}
+.mk .fore{transform-origin:212px 164px}.mk .bi{transform-origin:190px 158px}
 .mk .eye{transform-box:fill-box;transform-origin:center;animation:mblink 5.2s linear infinite}
-@keyframes mlift{0%,100%{transform:rotate(0)}50%{transform:rotate(78deg)}}.mk.lift .a2 .fore{animation:mlift 1.3s ease-in-out 2}.mk.lift .a2 .bi{animation:mbi 1.3s ease-in-out 2}
-.mk.eat .ea{transform-origin:133px 101px;animation:marm 3.6s ease-in-out both}.mk.eat .ea .fore{animation:mbite 3.6s ease-in-out both}
+.mk.lift .a1 .fore{animation:mlift 1.3s ease-in-out 2}.mk.lift .a1 .bi{animation:mbi2 1.3s ease-in-out 2}
+.mk.eat .ea{transform-origin:172px 152px;animation:marm 3.6s ease-in-out both}.mk.eat .ea .fore{animation:mbite 3.6s ease-in-out both}
 .mk.eat .chew{transform-box:fill-box;transform-origin:center;animation:mchew .36s ease-in-out infinite alternate}
-@keyframes mblink{0%,45%,48%,93%,96%,98.500%{transform:scaleY(1)}46.500%,94.500%,97.200%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
-@keyframes marm{0%,100%{transform:rotate(0)}18%,82%{transform:rotate(-38deg)}}
-@keyframes mbite{0%,100%{transform:rotate(0)}18%,38%,58%,82%{transform:rotate(-46deg)}28%,48%,70%{transform:rotate(-39deg)}}
-@keyframes mchew{from{transform:scale(1.1,.6)}to{transform:scale(.85,1.25)}}
-.mk.work .all{animation:mbob .8s ease-in-out infinite}
-.mk.work .fore{animation:mcurl .8s ease-in-out infinite}.mk.work .bi{animation:mbi .8s ease-in-out infinite}
-.mk.work .sweat{animation:msw .8s ease-in infinite}
-.mk.done .all{animation:mjump .55s ease-out 2}
-.mk.done .fore{animation:mflex .45s ease-in-out 4 alternate}.mk.done .bi{animation:mbi .45s ease-in-out 4 alternate}
+.mk.work .all{animation:mbob .9s ease-in-out infinite}.mk.work .a1 .fore{animation:mlift .9s ease-in-out infinite}.mk.work .a1 .bi{animation:mbi2 .9s ease-in-out infinite}
+.mk.work .sweat{animation:msw .9s ease-in infinite}
+.mk.done .all{animation:mjump .55s cubic-bezier(.3,0,.3,1) 2}.mk.done .fore{animation:mflex .45s ease-in-out 4 alternate}.mk.done .bi{animation:mbi .45s ease-in-out 4 alternate}
 .mk.done .star{transform-box:fill-box;transform-origin:center;animation:mstar .9s ease-out both}
-@keyframes mbr{50%{transform:scale(1.015,1.025)}}@keyframes mbob{50%{transform:scale(1.02,.975)}}
-@keyframes mcurl{0%,100%{transform:rotate(78deg)}50%{transform:rotate(-6deg)}}
-@keyframes mbi{0%,100%{transform:scale(1)}50%{transform:scale(1.14,1.34)}}
-@keyframes mflex{to{transform:rotate(-15deg)}}
-@keyframes msw{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(9px,24px);opacity:0}}
-@keyframes mjump{40%{transform:translateY(-14px)}}@keyframes mstar{from{transform:scale(0) rotate(-60deg)}60%{transform:scale(1.3)}}}
+@keyframes mblink{0%,45%,48%,93%,96%,98.500%{transform:scaleY(1)}46.500%,94.500%,97.200%{transform:scaleY(.1)}100%{transform:scaleY(1)}}
+@keyframes mhd{0%,100%{transform:rotate(-1.500deg)}50%{transform:rotate(2deg)}}
+@keyframes mlift{0%,100%{transform:rotate(0)}50%{transform:rotate(68deg)}}
+@keyframes mbi2{0%,100%{transform:scale(1)}50%{transform:scale(1.04,.72)}}
+@keyframes marm{0%,100%{transform:rotate(0)}18%,82%{transform:rotate(-48deg)}}
+@keyframes mbite{0%,100%{transform:rotate(0)}18%,38%,58%,82%{transform:rotate(-18deg)}28%,48%,70%{transform:rotate(-7deg)}}
+@keyframes mchew{from{transform:scale(1.1,.6)}to{transform:scale(.85,1.25)}}
+@keyframes mbr{50%{transform:scale(1.008,1.014)}}@keyframes mbob{50%{transform:scale(1.012,.985)}}
+@keyframes mbi{to{transform:scale(1.05,1.16)}}@keyframes mflex{to{transform:rotate(-9deg)}}
+@keyframes msw{0%{transform:translate(0,0);opacity:0}25%{opacity:1}100%{transform:translate(8px,26px);opacity:0}}
+@keyframes mjump{40%{transform:translateY(-12px)}}@keyframes mstar{from{transform:scale(0) rotate(-60deg)}60%{transform:scale(1.3)}}}
 /* Blatt */
 .shade{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:flex-end;justify-content:center}.shade.open{display:flex}
 .sheet{background:#1c1c1e;width:min(560px,100%);max-height:92%;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:16px 18px 30px}
@@ -159,6 +158,16 @@ input::placeholder,textarea::placeholder{color:#98989f}
 svg.line{width:100%;height:150px;display:block}
 [hidden]{display:none!important}
 </style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="mkS" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ffd0a8"/><stop offset=".55" stop-color="#f3b086"/><stop offset="1" stop-color="#dd8d63"/></linearGradient>
+<linearGradient id="mkU" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f5b58b"/><stop offset="1" stop-color="#cc7b54"/></linearGradient>
+<linearGradient id="mkN" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#b9683f"/><stop offset="1" stop-color="#eba67b"/></linearGradient>
+<radialGradient id="mkB" cx=".42" cy=".28" r=".8"><stop stop-color="#ffdcbb"/><stop offset=".6" stop-color="#f5b58b"/><stop offset="1" stop-color="#e79a6f"/></radialGradient>
+<linearGradient id="mkH" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#7b4a2e"/><stop offset=".6" stop-color="#4a2a1b"/><stop offset="1" stop-color="#341c12"/></linearGradient>
+<linearGradient id="mkT" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfc8ec"/></linearGradient>
+<linearGradient id="mkD" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#cf7bff"/><stop offset="1" stop-color="#4b22c9"/></linearGradient>
+<linearGradient id="mkM" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7d7d8c"/><stop offset="1" stop-color="#33333d"/></linearGradient>
+<clipPath id="mkC"><path d="M-40-40H280V132H220A100 100 0 0 1 20 132H-40Z"/></clipPath></defs></svg>
 <div id="splash" aria-hidden="true"><div class="gl"></div><div class="rg"></div><div class="gm"><svg viewBox="0 0 44 44" class="" style="--x:0;--y:-70%"><path d="M22 2l17 10-17 10L5 12z" fill="#e294ff" stroke="#e294ff" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="" style="--x:-62%;--y:36%"><path d="M5 12l17 10v20L5 32z" fill="#d25bff" stroke="#d25bff" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="" style="--x:62%;--y:36%"><path d="M39 12v20L22 42V22z" fill="#73328c" stroke="#73328c" stroke-width=".15"/></svg><svg viewBox="0 0 44 44" class="st"><path d="M22 11l9 5.500v11L22 33l-9-5.500v-11z" fill="#b14dd8" opacity=".6"/><path d="M22 12.500q1.500 8 8.500 9.500-7 1.500-8.500 9.500-1.500-8-8.500-9.500 7-1.500 8.500-9.500z" fill="#fff"/></svg></div><div class="wd"><span style="--i:0">U</span><span style="--i:1">n</span><span style="--i:2">r</span><span style="--i:3">e</span><span style="--i:4">a</span><span style="--i:5">l</span></div></div>
 <div id="scroll"><main id="app"><h1>Unreal Fitness</h1><p class="mute">Deine Daten werden geladen …</p></main></div>
 <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
@@ -312,16 +321,22 @@ const DEF={sex:'m',bw:75,plan:{0:'train',1:'rest',2:'train',3:'rest',4:'train',5
 const IC={plus:'<path d="M12 5v14M5 12h14"/>',l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',body:'<circle cx="12" cy="4.5" r="2.5"/><path d="M5 10h14M12 9v6M12 15l-4 7M12 15l4 7"/>',gym:'<path d="M7 6v12M17 6v12M3.5 9v6M20.5 9v6M7 12h10"/>',food:'<path d="M7 3v18M4 3v5a3 3 0 006 0V3M17 21V3c-3 1-4 5-4 9h4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>',scan:'<path d="M4 8V5a1 1 0 011-1h3M16 4h3a1 1 0 011 1v3M20 16v3a1 1 0 01-1 1h-3M8 20H5a1 1 0 01-1-1v-3M8 8.500v7M11 8.500v7M13.500 8.500v7M16.500 8.500v7"/>',scale:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 10a5.500 5.500 0 018 0M12 11l1.500-2"/>',goal:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'};
 const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 /* Markus: ein Arm, gespiegelt; Zustände idle, work, done über die Klasse */
-const markus=(m='')=>{const arm=`<path d="M128 97C140 88 160 92 175 98C181 104 178 114 169 116C154 119 140 118 129 113Z" fill="#dc9563"/><ellipse class="bi" cx="153" cy="96" rx="17" ry="12.500" fill="#f0b487"/><path d="M147 90q7-4 13 0" stroke="#ffd9b8" stroke-width="3" fill="none" stroke-linecap="round"/><g class="fore"><path d="M163 105C160 90 161 76 164 64L179 64C185 77 186 94 181 107C177 116 166 115 163 105Z" fill="#e8a677"/><path d="M176 68C181 80 182 94 178 106" stroke="#c98250" stroke-width="3" fill="none" stroke-linecap="round"/><g class="w"><rect x="150" y="50" width="42" height="6" rx="3" fill="#d5d5dc"/><rect x="142" y="38" width="12" height="30" rx="5" fill="#5b5b66"/><rect x="188" y="38" width="12" height="30" rx="5" fill="#5b5b66"/></g><g class="bar2"><rect x="163" y="24" width="16" height="14" rx="3" fill="#6b3f22"/><path d="M166 28h4M172 32h4" stroke="#a8703f" stroke-width="2" stroke-linecap="round"/><path d="M162 34l3 3 3-3 3 3 3-3 3 3 3-3v24h-18z" fill="#d25bff"/></g><rect x="160" y="43" width="22" height="22" rx="9" fill="#f0b487"/><path d="M166 46v8M171 45v9M176 46v8" stroke="#c98250" stroke-width="2" stroke-linecap="round"/></g><circle cx="133" cy="101" r="17" fill="#e8a677"/><path d="M123 92q9-8 19-1" stroke="#ffd0a8" stroke-width="3.500" fill="none" stroke-linecap="round"/>`;
-return`<svg class="mk ${m}" viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="100" cy="197" rx="42" ry="4" fill="#0005"/><g class="all"><path d="M80 164h18l-2 32H78zM102 164h18l2 32h-18z" fill="#dc9563"/><path d="M73 190h24v8H69c0-4 1-7 4-8zM103 190h24c3 1 4 4 4 8h-28z" fill="#fff"/><path d="M77 154h46l3 25h-23l-3-9-3 9H74z" fill="#2b3a67"/>
-<g class="a1">${arm}</g><g class="a2" transform="translate(200 0) scale(-1 1)">${arm}</g>
-<path d="M66 92C78 84 122 84 134 92C139 110 131 132 124 160H76C69 132 61 110 66 92Z" fill="#e8a677"/><path d="M78 87L88 87C89 100 111 100 112 87L122 87C122 100 128 106 131 112C130 130 126 146 124 161H76C74 146 70 130 69 112C72 106 78 100 78 87Z" fill="#fff"/><path d="M100 104v18M79 117q10 9 21 3q11 6 21-3" stroke="#c9c9d6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M75 153h50v8H75z" fill="#1b2340"/>
-<path d="M88 72h24v14q-12 11-24 0z" fill="#c98250"/><path d="M77 42C77 24 123 24 123 42V60C123 74 111 81 100 81S77 74 77 60Z" fill="#f0b487"/><circle cx="76" cy="55" r="5" fill="#dc9563"/><circle cx="124" cy="55" r="5" fill="#dc9563"/><path d="M75 43C70 22 88 12 104 15C122 14 131 27 125 43C115 36 85 36 75 43Z" fill="#4a2a1a"/><path d="M76 38Q100 30 124 38V45Q100 37 76 45Z" fill="#d25bff"/>
-<g stroke="#4a2a1a" stroke-width="4" stroke-linecap="round" fill="none"><path class="i" d="M85 50h9M106 50h9"/><path class="w" d="M85 48l9 4M115 48l-9 4"/><path class="d" d="M85 49q5-4 9 0M106 49q5-4 9 0"/></g>
-<g class="i"><circle class="eye" cx="90" cy="58" r="3.200" fill="#2a1710"/><circle class="eye" cx="110" cy="58" r="3.200" fill="#2a1710"/></g><g class="w d" stroke="#2a1710" stroke-width="3" stroke-linecap="round" fill="none"><path d="M86 59q4-4 8 0M106 59q4-4 8 0"/></g>
-<path class="i smile" d="M91 68q9 7 18 0" stroke="#7a3c20" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse class="chew" cx="99" cy="70" rx="6" ry="4" fill="#7a3c20"/><rect class="w" x="91" y="66" width="18" height="7" rx="3" fill="#fff" stroke="#7a3c20" stroke-width="2"/><path class="d" d="M88 65h24q-2 11-12 11t-12-11z" fill="#fff" stroke="#7a3c20" stroke-width="2" stroke-linejoin="round"/>
-<g class="w" fill="#6fd0ff"><path class="sweat" d="M128 34q6 8 0 11q-6-3 0-11z"/><path class="sweat" style="animation-delay:.4s" d="M72 34q6 8 0 11q-6-3 0-11z"/></g><g class="ea">${arm}</g></g>
-<g class="d" fill="#ffd633"><path class="star" d="M28 14l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path class="star" style="animation-delay:.15s" d="M172 6l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/><path class="star" style="animation-delay:.3s" d="M146 24l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g></svg>`};
+const markus=(m='')=>{const arm=`<path d="M166 134C184 128 206 136 218 150C227 162 222 178 208 179C194 181 176 177 164 170Z" fill="url(#mkU)"/><path class="bi" d="M170 146C174 126 200 122 210 141C213 152 204 160 192 160C180 161 169 156 170 146Z" fill="url(#mkB)"/><g class="fore"><g class="w"><rect x="176" y="96" width="58" height="7" rx="3.500" fill="#dcdce6"/><rect x="170" y="82" width="13" height="35" rx="5" fill="url(#mkM)"/><rect x="227" y="82" width="13" height="35" rx="5" fill="url(#mkM)"/></g><g class="bar2"><path d="M197 78q0-5 5-5h8q5 0 5 5v14h-18z" fill="#6b3d25"/><path d="M200 79h5M207 84h5" stroke="#a56b45" stroke-width="2.500" stroke-linecap="round"/><path d="M195 84l3.700 3.500 3.700-3.500 3.600 3.500 3.700-3.500 3.600 3.500 3.700-3.500v20h-22z" fill="#c45bff"/></g><path d="M198 165C193 148 194 132 197 116L216 116C222 131 229 148 227 164C224 180 203 181 198 165Z" fill="url(#mkS)"/><path d="M197 114H216.200L219 124.500Q207 129 195.300 124.500Z" fill="#8f45f5"/><rect x="193" y="89" width="27" height="25" rx="10" fill="url(#mkB)"/><path d="M200 91v8M206.500 90.500v9M213 91v8" stroke="#c97a52" stroke-width="2" stroke-linecap="round"/></g>`,cap=`<path d="M153 133C170 129 189 136 192 153C193 167 183 175 173 173C164 168 155 152 153 133Z" fill="url(#mkB)"/>`;
+return`<svg class="mk ${m}" viewBox="0 0 240 240" aria-hidden="true"><circle class="disc" cx="120" cy="132" r="100" fill="url(#mkD)"/><g class="all">
+<g class="a1">${arm}</g><g class="a2 flex" transform="translate(240 0) scale(-1 1)">${arm}</g>
+<g class="hip"><path d="M74 134C52 134 38 152 25 174C18 188 26 202 40 200C56 194 70 180 80 168Z" fill="url(#mkU)"/></g>
+<g class="bd"><path d="M104 112C102 128 86 131 72 136C56 143 54 160 60 176C68 200 78 222 80 252H160C162 222 172 200 180 176C186 160 184 143 168 136C154 131 138 128 136 112Z" fill="url(#mkS)"/><path d="M104 108h32v14C134 138 106 138 104 122Z" fill="url(#mkN)"/><path d="M88 131L101 127C104 156 136 156 139 127L152 131C152 151 160 164 173 173C170 200 162 224 160 252H80C78 224 70 200 67 173C80 164 88 151 88 131Z" fill="url(#mkT)"/><path d="M120 164v17M80 178Q100 193 120 181Q140 193 160 178" stroke="#b9b0de" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(136 158)"><path d="M7 0l7 4-7 4-7-4z" fill="#dc94ff"/><path d="M0 4l7 4v8l-7-4z" fill="#b04df5"/><path d="M14 4v8l-7 4V8z" fill="#7a2fc4"/></g></g>
+<g class="hip"><path d="M23 180C18 194 26 206 40 209C52 212 64 213 74 213L78 196C64 194 54 187 44 178C35 170 26 171 23 180Z" fill="url(#mkS)"/><path d="M65.500 193L77 195.500 74.500 213.200 62 212.600Q61.500 202 65.500 193Z" fill="#8f45f5"/><rect x="73" y="193" width="25" height="22" rx="9.500" fill="url(#mkB)"/><path d="M88 199.500h7M88 205h7.500" stroke="#c97a52" stroke-width="2" stroke-linecap="round"/></g>
+<g class="cp">${cap}</g><g transform="translate(240 0) scale(-1 1)">${cap}</g>
+<g class="hd"><circle cx="86" cy="78" r="9" fill="#e79a6f"/><circle cx="154" cy="78" r="9" fill="#dd8d63"/><path d="M87 66C87 34 153 34 153 66V84C153 104 138 116 120 116S87 104 87 84Z" fill="url(#mkS)"/>
+<path d="M86 68C90 78 92 87 99 88C106 83 113 84 120 86C127 84 134 83 141 88C148 87 150 78 154 68V86C154 108 139 121 120 121S86 108 86 86Z" fill="url(#mkH)"/>
+<path d="M85 74C78 50 86 33 106 30C120 17 152 18 157 38C162 50 158 62 155 74C152 66 151 60 147 55C130 59 110 57 98 50C91 56 89 64 85 74Z" fill="url(#mkH)"/><path d="M100 41C114 30 136 27 149 37M108 47C122 42 138 41 150 47" stroke="#a06a45" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+<path d="M115 80Q120 85 125 80" stroke="#c97a52" stroke-width="3.500" fill="none" stroke-linecap="round"/><g fill="#ff8f70" opacity=".35"><ellipse cx="97" cy="81" rx="6" ry="4"/><ellipse cx="143" cy="81" rx="6" ry="4"/></g>
+<g stroke="#3f2417" stroke-width="4.500" stroke-linecap="round" fill="none"><path class="i" d="M100 63Q106 59 112 62M128 62Q134 59 140 63"/><path class="w" d="M100 61L112 65M140 61L128 65"/><path class="d" d="M100 60Q106 55 112 59M128 59Q134 55 140 60"/></g>
+<g class="i"><g class="eye"><ellipse cx="107" cy="73" rx="4.300" ry="5.200" fill="#25130c"/><circle cx="108.600" cy="71" r="1.600" fill="#fff"/></g><g class="eye"><ellipse cx="133" cy="73" rx="4.300" ry="5.200" fill="#25130c"/><circle cx="134.600" cy="71" r="1.600" fill="#fff"/></g></g><path class="w d" d="M102 75Q107 69 112 75M128 75Q133 69 138 75" stroke="#25130c" stroke-width="3.500" stroke-linecap="round" fill="none"/>
+<path class="i smile" d="M108 95Q120 99 132 95Q130 107 120 107T108 95Z" fill="#fff"/><ellipse class="chew" cx="119" cy="99" rx="7" ry="4.500" fill="#8c2f35"/><rect class="w" x="109" y="95" width="22" height="8" rx="3.500" fill="#fff"/><g class="d"><path d="M105 93Q120 97 135 93Q134 112 120 112T105 93Z" fill="#8c2f35"/><path d="M105 93Q120 97 135 93L133.500 99.500Q120 103 106.500 99.500Z" fill="#fff"/></g></g>
+<g class="ea">${arm}${cap}</g></g><path class="w sweat" d="M165 46q9 12 0 16q-9-4 0-16z" fill="#8fdcff"/>
+<g class="d" fill="#fff"><path class="star" d="M38 40l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path class="star" style="animation-delay:.15s" d="M200 22l5 13 13 5-13 5-5 13-5-13-13-5 13-5z"/><path class="star" style="animation-delay:.3s" d="M66 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/></g></svg>`};
 /* Ab und zu hebt Markus eine Hantel oder isst einen Proteinriegel */
 let mTurn=0;const mAct=()=>{let wait=2500;if(!document.hidden){const L=[...document.querySelectorAll('.mk:not(.work):not(.done)')];if(L.length){const a=mTurn++%2?'eat':'lift',ms=a==='eat'?3600:2600;L.forEach(e=>e.classList.add(a));setTimeout(()=>L.forEach(e=>e.classList.remove(a)),ms);wait=ms+4000+Math.random()*4000}}setTimeout(mAct,wait)};
 if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(mAct,2500);
@@ -505,7 +520,7 @@ cal({v}){const[y,m]=v.split('-').map(Number),P=prof(),all=Object.fromEntries(exA
   <p style="text-align:center">${W.length?`<b>${W.length} ${W.length===1?'Trainingstag':'Trainingstage'}</b>, bester Tag: <b style="color:${RANKS[top][1]}">${RANKS[top][0]}</b>`:'<span class="mute">In diesem Monat noch kein Training</span>'}</p>
   <div class="legend" style="padding:0">${RANKS.map(x=>`<span style="--k:${x[1]}"><i></i>${x[0]}</span>`).join('')}</div><p class="mute sm">Die Farbe zeigt den Durchschnitt deiner Übungen an diesem Tag.</p></div>`},
 weigh(){const L=weights().reverse(),w=day(today()).bw||prof().bw;return head('Gewicht eintragen')+`<div class="stack"><p class="mute">Heute, ${dt(today()).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}</p><div class="step"><label for="w-kg">Körpergewicht (kg)</label><div><button data-a="step" data-v="w-kg" data-d="-0.1" aria-label="100 Gramm weniger">−</button><input id="w-kg" value="${dec(w)}" inputmode="decimal" autocomplete="off"><button data-a="step" data-v="w-kg" data-d="0.1" aria-label="100 Gramm mehr">+</button></div></div><button class="btn" data-a="savew">Sichern</button><p class="mute sm">Am besten vergleichbar morgens vor dem Frühstück. Schwankungen von ein bis zwei Kilo sind normal.</p>${L.length?`<h3>Einträge</h3><div class="list">${L.slice(0,60).map(x=>`<div class="sw"><div class="row" style="min-height:54px"><span class="g">${dt(x.k).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</span><b class="num">${nf(x.y,1)} kg</b></div><button class="del" data-a="delw" data-v="${x.k}" aria-label="Eintrag löschen">Löschen</button></div>`).join('')}</div>`:''}</div>`},
-scan(){return head('Barcode scannen')+`<div class="stack"><div class="seg" style="background:var(--card2)" aria-label="Art zu scannen">${[['live','Live'],['photo','Foto']].map(([v,l])=>`<button data-a="scanmode" data-v="${v}" aria-pressed="${v===scanMode()}">${l}</button>`).join('')}</div>${scanMode()==='live'?'<div class="cam"><video id="cam" playsinline muted autoplay></video></div>':`<label class="btn" style="display:grid;place-items:center;cursor:pointer">Barcode fotografieren<input id="sc-f" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label>`}<p id="sc-m" role="status" style="text-align:center">${scanMode()==='live'?'Kamera wird gestartet …':'Nah heran und gerade halten. Hier fragt die App nicht nach der Kamera.'}</p><label class="fld">Oder Nummer unter dem Barcode eintippen<input id="sc-c" inputmode="numeric" autocomplete="off" maxlength="14"></label><button class="btn alt" data-a="sccode">Produkt suchen</button></div>`},
+scan(){return head('Barcode scannen')+`<div class="stack"><div class="cam"><video id="cam" playsinline muted autoplay></video></div><p id="sc-m" role="status" style="text-align:center">Kamera wird gestartet …</p><label class="fld">Oder Nummer unter dem Barcode eintippen<input id="sc-c" inputmode="numeric" autocomplete="off" maxlength="14"></label><button class="btn alt" data-a="sccode">Produkt suchen</button></div>`},
 product({x}){return head(esc(x.n))+`<div class="stack">${x.b?`<p class="mute">${esc(x.b)}</p>`:''}<label class="fld">Mahlzeit<select id="f-meal">${Object.entries(MEALS).map(([k,l])=>`<option value="${k}" ${k===ui.sheet.a.m?'selected':''}>${l}</option>`).join('')}</select></label>${inp('po-g','Menge in Gramm oder ml',dec(x.g))}${x.pack?`<div style="display:flex;gap:8px;flex-wrap:wrap">${x.g!==100?`<button class="pill" data-a="amt" data-v="${x.g}">Portion ${nf(x.g)}</button>`:''}<button class="pill" data-a="amt" data-v="${x.pack}">Ganze Packung ${nf(x.pack)}</button></div>`:''}<div class="card num" id="po-out"></div><button class="btn" data-a="addprod">Hinzufügen</button><button class="btn alt" data-a="scan">Nächstes Produkt scannen</button><p class="mute sm">Angaben aus <a href="https://world.openfoodfacts.org/product/${esc(x.code)}" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a> (ODbL). Vergleiche sie im Zweifel mit der Packung.</p></div>`},
 add(){const o=(a,v,i,t,d)=>`<button class="row" style="min-height:76px" data-a="${a}" data-v="${v}"><span class="circ" style="background:#48484a">${ic(i)}</span><span class="g"><b>${t}</b><br><span class="mute sm">${d}</span></span></button>`;
   return head('Eintragen')+`<div class="stack"><p class="mute">${nice(at())}</p><div class="list">${o('log','','gym','Training','Satz mit Gewicht und Wiederholungen')}${o('food','ai','food','Essen','Beschreiben, fotografieren oder suchen')}${solo?o('scan','','scan','Barcode','Verpackung scannen, Nährwerte kommen automatisch'):''}${o('weigh','','scale','Gewicht','Dein Körpergewicht von heute')}</div></div>`},
@@ -543,7 +558,7 @@ function line(H,c){const ys=H.map(h=>h.y),lo=Math.min(...ys),hi=Math.max(...ys),
   return`<svg class="line" viewBox="0 0 300 150" role="img" aria-label="Von ${nf(ys[0],1)} auf ${nf(ys[L],1)}"><path d="M${H.map((h,i)=>X(i)+' '+Y(h.y)).join('L')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${H.map((h,i)=>`<circle cx="${X(i)}" cy="${Y(h.y)}" r="${i===L?6:3}" fill="${c}"><title>${nice(h.k)}: ${nf(h.y,1)}</title></circle>`).join('')}<g fill="#fff" font-size="14" font-weight="600"><text x="10" y="${Y(ys[0])-12}">${nf(ys[0],1)}</text><text x="290" y="${Y(ys[L])-12}" text-anchor="end">${nf(ys[L],1)}</text></g><g fill="#a1a1a8" font-size="13"><text x="10" y="146">${nice(H[0].k)}</text><text x="290" y="146" text-anchor="end">${nice(H[L].k)}</text></g></svg>`}
 
 let ret=null,ai=null,aiCtl=null;
-function open(n,a={}){stopCam();if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});if(n==='scan'&&scanMode()==='live')startCam()}
+function open(n,a={}){stopCam();if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});if(n==='scan')startCam()}
 function paintSheet(){$('sheet').innerHTML=SH[ui.sheet.n](ui.sheet.a);live()}
 function close(){stopCam();aiCtl?.abort();ui.sheet=null;ai=null;$('shade').classList.remove('open');if(ret?.isConnected)ret.focus()}
 const curSet=()=>({kg:val($('s-kg')?.value),r:Math.round(val($('s-r').value))});
@@ -612,20 +627,6 @@ let camS=null,camT=0,zx=null;
 const stopCam=()=>{clearTimeout(camT);camS?.getTracks().forEach(t=>t.stop());camS=null};
 const loadZX=()=>zx??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/zxing.min.js';s.onload=()=>ok(window.ZXing);s.onerror=()=>{zx=null;no({code:'lib'})};document.head.append(s)});
 const eanOk=c=>/^(\d{8}|\d{12,14})$/.test(c)&&[...c].reverse().reduce((a,d,i)=>a+d*(i%2?3:1),0)%10===0;
-const scanMode=()=>{try{return localStorage.getItem('unreal-fitness-scan')==='photo'?'photo':'live'}catch(e){return'live'}};
-const reader=Z=>{const rd=new Z.MultiFormatReader(),F=Z.BarcodeFormat;rd.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[Z.DecodeHintType.TRY_HARDER,true]]));
-  return cv=>{try{return rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){return''}}};
-/* Foto über die normale Handykamera: braucht keine Kamerafreigabe für die Web-App */
-async function scanPhoto(f){
-  const sh=ui.sheet,url=URL.createObjectURL(f);smsg('Barcode wird gelesen …');
-  try{const Z=await loadZX(),im=new Image();im.src=url;await im.decode();const read=reader(Z),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
-    for(const[part,max]of[[1,1400],[.6,1200],[1,800],[.6,700],[.35,900],[1,2200]]){await new Promise(q=>setTimeout(q));if(ui.sheet!==sh)return;
-      const w=im.naturalWidth*part,h=im.naturalHeight*part,z=Math.min(1,max/Math.max(w,h));cv.width=w*z;cv.height=h*z;cx.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,0,0,cv.width,cv.height);
-      const c=read(cv);if(eanOk(c))return lookup(c)}
-    smsg('Kein Barcode erkannt. Geh näher heran und fotografiere ihn scharf und gerade.')
-  }catch(e){if(ui.sheet===sh)smsg(e?.code==='lib'?'Der Scanner konnte nicht geladen werden. Prüfe dein Internet.':'Dieses Foto lässt sich nicht lesen. Versuch es noch einmal.')}
-  finally{URL.revokeObjectURL(url);if($('sc-f'))$('sc-f').value=''}
-}
 const smsg=t=>{const e=$('sc-m');if(e)e.textContent=t};
 async function startCam(){
   const sh=ui.sheet,here=()=>ui.sheet===sh&&$('cam');
@@ -634,14 +635,14 @@ async function startCam(){
     const[st,Z]=await Promise.all([navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}}).then(s=>{if(!here()){s.getTracks().forEach(t=>t.stop());return null}return camS=s}),loadZX()]);
     if(!st||!here())return;
     const v=$('cam');v.srcObject=st;await v.play().catch(()=>{});smsg('Halte den Barcode in den Rahmen');
-    const read=reader(Z);
+    const rd=new Z.MultiFormatReader(),F=Z.BarcodeFormat;rd.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[Z.DecodeHintType.TRY_HARDER,true]]));
     const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let last='';
     const tick=()=>{if(!here()||camS!==st)return;
       if(v.videoWidth){const w=v.videoWidth*.86,h=v.videoHeight*.6,z=Math.min(1,900/w);cv.width=w*z;cv.height=h*z;cx.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,cv.width,cv.height);
-        const c=read(cv);
+        let c='';try{c=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){}
         if(c&&c===last&&eanOk(c)){stopCam();navigator.vibrate?.(60);return lookup(c)}if(c)last=c}
       camT=setTimeout(tick,120)};tick();
-  }catch(e){stopCam();if(here())smsg({NotAllowedError:'Die Kamera ist nicht erlaubt. Wähle oben „Foto“, dann brauchst du keine Freigabe.',NotFoundError:'Keine Kamera gefunden. Tippe die Nummer ein.'}[e?.name]||'Die Kamera lässt sich nicht starten. Tippe die Nummer ein.')}
+  }catch(e){stopCam();if(here())smsg({NotAllowedError:'Die Kamera ist nicht erlaubt. Gib sie in den Einstellungen deines Handys frei oder tippe die Nummer ein.',NotFoundError:'Keine Kamera gefunden. Tippe die Nummer ein.'}[e?.name]||'Die Kamera lässt sich nicht starten. Tippe die Nummer ein.')}
 }
 async function lookup(code){
   const sh=ui.sheet;smsg('Produkt wird gesucht …');const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
@@ -687,7 +688,6 @@ saveset(){const e=exBy(ui.sheet.a.v),s=curSet(),k=at();if(!s.r||(!s.kg&&/kg|hand
   toast('Satz gesichert',()=>{partyOff();save('day-'+k,{sets:{[id]:null}})});if(ups.length)party(ups,b,n)},
 partyoff:partyOff,
 scan:()=>{const m=$('f-meal')?.value||ui.sheet?.a.m;open('scan',{m:MEALS[m]?m:mealNow()})},
-scanmode(v){try{localStorage.setItem('unreal-fitness-scan',v)}catch(e){}open('scan',ui.sheet.a)},
 sccode(){const c=$('sc-c').value.replace(/\D/g,'');if(!eanOk(c))return toast('Diese Nummer stimmt nicht. Bitte noch einmal prüfen.');stopCam();lookup(c)},
 amt(v){$('po-g').value=v;live()},
 addprod(){const x=ui.sheet.a.x,g=val($('po-g').value);if(!g||g>10000)return toast('Bitte eine Menge eintragen');putFood([{name:x.n,g,...Object.fromEntries(NK.map((n,i)=>[n,x.v[i]*g/100]))}],$('f-meal').value)},
@@ -757,7 +757,6 @@ if(e.key==='Escape'&&ui.sheet)close();
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.i!=null&&ai){const x=ai.items[t.dataset.i],g=val(t.value);if(!x.o)x.o={...x};if(x.o.g>0){NK.forEach(n=>x[n]=x.o[n]*g/x.o.g)}x.g=g;$('ai-n'+t.dataset.i).textContent=nf(x.kcal)+' kcal';$('ai-sum').textContent=aiSum()}
   else if(t.id==='m-g'){const x=day(at()).food[ui.sheet.a.v],z=val(t.value)/x.g;NK.forEach(n=>$('m-'+n).value=dec(Math.round((x[n]||0)*z*10)/10))}
-  else if(t.id==='sc-f'){if(t.files[0])scanPhoto(t.files[0]);return}
   else if(t.id==='ai-f')$('ai-fn').textContent=t.files[0]?'Foto gewählt: '+t.files[0].name.slice(0,24):'Foto hinzufügen';
   else if(t.id==='f-meal'&&ui.sheet)ui.sheet.a.m=t.value;
   if(ui.sheet)live();snap()});
