@@ -505,7 +505,7 @@ cal({v}){const[y,m]=v.split('-').map(Number),P=prof(),all=Object.fromEntries(exA
   <p style="text-align:center">${W.length?`<b>${W.length} ${W.length===1?'Trainingstag':'Trainingstage'}</b>, bester Tag: <b style="color:${RANKS[top][1]}">${RANKS[top][0]}</b>`:'<span class="mute">In diesem Monat noch kein Training</span>'}</p>
   <div class="legend" style="padding:0">${RANKS.map(x=>`<span style="--k:${x[1]}"><i></i>${x[0]}</span>`).join('')}</div><p class="mute sm">Die Farbe zeigt den Durchschnitt deiner Übungen an diesem Tag.</p></div>`},
 weigh(){const L=weights().reverse(),w=day(today()).bw||prof().bw;return head('Gewicht eintragen')+`<div class="stack"><p class="mute">Heute, ${dt(today()).toLocaleDateString('de-DE',{day:'numeric',month:'long'})}</p><div class="step"><label for="w-kg">Körpergewicht (kg)</label><div><button data-a="step" data-v="w-kg" data-d="-0.1" aria-label="100 Gramm weniger">−</button><input id="w-kg" value="${dec(w)}" inputmode="decimal" autocomplete="off"><button data-a="step" data-v="w-kg" data-d="0.1" aria-label="100 Gramm mehr">+</button></div></div><button class="btn" data-a="savew">Sichern</button><p class="mute sm">Am besten vergleichbar morgens vor dem Frühstück. Schwankungen von ein bis zwei Kilo sind normal.</p>${L.length?`<h3>Einträge</h3><div class="list">${L.slice(0,60).map(x=>`<div class="sw"><div class="row" style="min-height:54px"><span class="g">${dt(x.k).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</span><b class="num">${nf(x.y,1)} kg</b></div><button class="del" data-a="delw" data-v="${x.k}" aria-label="Eintrag löschen">Löschen</button></div>`).join('')}</div>`:''}</div>`},
-scan(){return head('Barcode scannen')+`<div class="stack"><div class="cam"><video id="cam" playsinline muted autoplay></video></div><p id="sc-m" role="status" style="text-align:center">Kamera wird gestartet …</p><label class="fld">Oder Nummer unter dem Barcode eintippen<input id="sc-c" inputmode="numeric" autocomplete="off" maxlength="14"></label><button class="btn alt" data-a="sccode">Produkt suchen</button></div>`},
+scan(){return head('Barcode scannen')+`<div class="stack"><div class="seg" style="background:var(--card2)" aria-label="Art zu scannen">${[['live','Live'],['photo','Foto']].map(([v,l])=>`<button data-a="scanmode" data-v="${v}" aria-pressed="${v===scanMode()}">${l}</button>`).join('')}</div>${scanMode()==='live'?'<div class="cam"><video id="cam" playsinline muted autoplay></video></div>':`<label class="btn" style="display:grid;place-items:center;cursor:pointer">Barcode fotografieren<input id="sc-f" type="file" accept="image/*" capture="environment" style="position:absolute;opacity:0;width:1px;height:1px"></label>`}<p id="sc-m" role="status" style="text-align:center">${scanMode()==='live'?'Kamera wird gestartet …':'Nah heran und gerade halten. Hier fragt die App nicht nach der Kamera.'}</p><label class="fld">Oder Nummer unter dem Barcode eintippen<input id="sc-c" inputmode="numeric" autocomplete="off" maxlength="14"></label><button class="btn alt" data-a="sccode">Produkt suchen</button></div>`},
 product({x}){return head(esc(x.n))+`<div class="stack">${x.b?`<p class="mute">${esc(x.b)}</p>`:''}<label class="fld">Mahlzeit<select id="f-meal">${Object.entries(MEALS).map(([k,l])=>`<option value="${k}" ${k===ui.sheet.a.m?'selected':''}>${l}</option>`).join('')}</select></label>${inp('po-g','Menge in Gramm oder ml',dec(x.g))}${x.pack?`<div style="display:flex;gap:8px;flex-wrap:wrap">${x.g!==100?`<button class="pill" data-a="amt" data-v="${x.g}">Portion ${nf(x.g)}</button>`:''}<button class="pill" data-a="amt" data-v="${x.pack}">Ganze Packung ${nf(x.pack)}</button></div>`:''}<div class="card num" id="po-out"></div><button class="btn" data-a="addprod">Hinzufügen</button><button class="btn alt" data-a="scan">Nächstes Produkt scannen</button><p class="mute sm">Angaben aus <a href="https://world.openfoodfacts.org/product/${esc(x.code)}" target="_blank" rel="noopener" style="color:inherit">Open Food Facts</a> (ODbL). Vergleiche sie im Zweifel mit der Packung.</p></div>`},
 add(){const o=(a,v,i,t,d)=>`<button class="row" style="min-height:76px" data-a="${a}" data-v="${v}"><span class="circ" style="background:#48484a">${ic(i)}</span><span class="g"><b>${t}</b><br><span class="mute sm">${d}</span></span></button>`;
   return head('Eintragen')+`<div class="stack"><p class="mute">${nice(at())}</p><div class="list">${o('log','','gym','Training','Satz mit Gewicht und Wiederholungen')}${o('food','ai','food','Essen','Beschreiben, fotografieren oder suchen')}${solo?o('scan','','scan','Barcode','Verpackung scannen, Nährwerte kommen automatisch'):''}${o('weigh','','scale','Gewicht','Dein Körpergewicht von heute')}</div></div>`},
@@ -543,7 +543,7 @@ function line(H,c){const ys=H.map(h=>h.y),lo=Math.min(...ys),hi=Math.max(...ys),
   return`<svg class="line" viewBox="0 0 300 150" role="img" aria-label="Von ${nf(ys[0],1)} auf ${nf(ys[L],1)}"><path d="M${H.map((h,i)=>X(i)+' '+Y(h.y)).join('L')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${H.map((h,i)=>`<circle cx="${X(i)}" cy="${Y(h.y)}" r="${i===L?6:3}" fill="${c}"><title>${nice(h.k)}: ${nf(h.y,1)}</title></circle>`).join('')}<g fill="#fff" font-size="14" font-weight="600"><text x="10" y="${Y(ys[0])-12}">${nf(ys[0],1)}</text><text x="290" y="${Y(ys[L])-12}" text-anchor="end">${nf(ys[L],1)}</text></g><g fill="#a1a1a8" font-size="13"><text x="10" y="146">${nice(H[0].k)}</text><text x="290" y="146" text-anchor="end">${nice(H[L].k)}</text></g></svg>`}
 
 let ret=null,ai=null,aiCtl=null;
-function open(n,a={}){stopCam();if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});if(n==='scan')startCam()}
+function open(n,a={}){stopCam();if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});if(n==='scan'&&scanMode()==='live')startCam()}
 function paintSheet(){$('sheet').innerHTML=SH[ui.sheet.n](ui.sheet.a);live()}
 function close(){stopCam();aiCtl?.abort();ui.sheet=null;ai=null;$('shade').classList.remove('open');if(ret?.isConnected)ret.focus()}
 const curSet=()=>({kg:val($('s-kg')?.value),r:Math.round(val($('s-r').value))});
@@ -612,6 +612,20 @@ let camS=null,camT=0,zx=null;
 const stopCam=()=>{clearTimeout(camT);camS?.getTracks().forEach(t=>t.stop());camS=null};
 const loadZX=()=>zx??=new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/zxing.min.js';s.onload=()=>ok(window.ZXing);s.onerror=()=>{zx=null;no({code:'lib'})};document.head.append(s)});
 const eanOk=c=>/^(\d{8}|\d{12,14})$/.test(c)&&[...c].reverse().reduce((a,d,i)=>a+d*(i%2?3:1),0)%10===0;
+const scanMode=()=>{try{return localStorage.getItem('unreal-fitness-scan')==='photo'?'photo':'live'}catch(e){return'live'}};
+const reader=Z=>{const rd=new Z.MultiFormatReader(),F=Z.BarcodeFormat;rd.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[Z.DecodeHintType.TRY_HARDER,true]]));
+  return cv=>{try{return rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){return''}}};
+/* Foto über die normale Handykamera: braucht keine Kamerafreigabe für die Web-App */
+async function scanPhoto(f){
+  const sh=ui.sheet,url=URL.createObjectURL(f);smsg('Barcode wird gelesen …');
+  try{const Z=await loadZX(),im=new Image();im.src=url;await im.decode();const read=reader(Z),cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+    for(const[part,max]of[[1,1400],[.6,1200],[1,800],[.6,700],[.35,900],[1,2200]]){await new Promise(q=>setTimeout(q));if(ui.sheet!==sh)return;
+      const w=im.naturalWidth*part,h=im.naturalHeight*part,z=Math.min(1,max/Math.max(w,h));cv.width=w*z;cv.height=h*z;cx.drawImage(im,(im.naturalWidth-w)/2,(im.naturalHeight-h)/2,w,h,0,0,cv.width,cv.height);
+      const c=read(cv);if(eanOk(c))return lookup(c)}
+    smsg('Kein Barcode erkannt. Geh näher heran und fotografiere ihn scharf und gerade.')
+  }catch(e){if(ui.sheet===sh)smsg(e?.code==='lib'?'Der Scanner konnte nicht geladen werden. Prüfe dein Internet.':'Dieses Foto lässt sich nicht lesen. Versuch es noch einmal.')}
+  finally{URL.revokeObjectURL(url);if($('sc-f'))$('sc-f').value=''}
+}
 const smsg=t=>{const e=$('sc-m');if(e)e.textContent=t};
 async function startCam(){
   const sh=ui.sheet,here=()=>ui.sheet===sh&&$('cam');
@@ -620,14 +634,14 @@ async function startCam(){
     const[st,Z]=await Promise.all([navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}}).then(s=>{if(!here()){s.getTracks().forEach(t=>t.stop());return null}return camS=s}),loadZX()]);
     if(!st||!here())return;
     const v=$('cam');v.srcObject=st;await v.play().catch(()=>{});smsg('Halte den Barcode in den Rahmen');
-    const rd=new Z.MultiFormatReader(),F=Z.BarcodeFormat;rd.setHints(new Map([[Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E]],[Z.DecodeHintType.TRY_HARDER,true]]));
+    const read=reader(Z);
     const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});let last='';
     const tick=()=>{if(!here()||camS!==st)return;
       if(v.videoWidth){const w=v.videoWidth*.86,h=v.videoHeight*.6,z=Math.min(1,900/w);cv.width=w*z;cv.height=h*z;cx.drawImage(v,(v.videoWidth-w)/2,(v.videoHeight-h)/2,w,h,0,0,cv.width,cv.height);
-        let c='';try{c=rd.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText()}catch(e){}
+        const c=read(cv);
         if(c&&c===last&&eanOk(c)){stopCam();navigator.vibrate?.(60);return lookup(c)}if(c)last=c}
       camT=setTimeout(tick,120)};tick();
-  }catch(e){stopCam();if(here())smsg({NotAllowedError:'Die Kamera ist nicht erlaubt. Gib sie in den Einstellungen deines Handys frei oder tippe die Nummer ein.',NotFoundError:'Keine Kamera gefunden. Tippe die Nummer ein.'}[e?.name]||'Die Kamera lässt sich nicht starten. Tippe die Nummer ein.')}
+  }catch(e){stopCam();if(here())smsg({NotAllowedError:'Die Kamera ist nicht erlaubt. Wähle oben „Foto“, dann brauchst du keine Freigabe.',NotFoundError:'Keine Kamera gefunden. Tippe die Nummer ein.'}[e?.name]||'Die Kamera lässt sich nicht starten. Tippe die Nummer ein.')}
 }
 async function lookup(code){
   const sh=ui.sheet;smsg('Produkt wird gesucht …');const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),12000);
@@ -673,6 +687,7 @@ saveset(){const e=exBy(ui.sheet.a.v),s=curSet(),k=at();if(!s.r||(!s.kg&&/kg|hand
   toast('Satz gesichert',()=>{partyOff();save('day-'+k,{sets:{[id]:null}})});if(ups.length)party(ups,b,n)},
 partyoff:partyOff,
 scan:()=>{const m=$('f-meal')?.value||ui.sheet?.a.m;open('scan',{m:MEALS[m]?m:mealNow()})},
+scanmode(v){try{localStorage.setItem('unreal-fitness-scan',v)}catch(e){}open('scan',ui.sheet.a)},
 sccode(){const c=$('sc-c').value.replace(/\D/g,'');if(!eanOk(c))return toast('Diese Nummer stimmt nicht. Bitte noch einmal prüfen.');stopCam();lookup(c)},
 amt(v){$('po-g').value=v;live()},
 addprod(){const x=ui.sheet.a.x,g=val($('po-g').value);if(!g||g>10000)return toast('Bitte eine Menge eintragen');putFood([{name:x.n,g,...Object.fromEntries(NK.map((n,i)=>[n,x.v[i]*g/100]))}],$('f-meal').value)},
@@ -742,6 +757,7 @@ if(e.key==='Escape'&&ui.sheet)close();
 document.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.i!=null&&ai){const x=ai.items[t.dataset.i],g=val(t.value);if(!x.o)x.o={...x};if(x.o.g>0){NK.forEach(n=>x[n]=x.o[n]*g/x.o.g)}x.g=g;$('ai-n'+t.dataset.i).textContent=nf(x.kcal)+' kcal';$('ai-sum').textContent=aiSum()}
   else if(t.id==='m-g'){const x=day(at()).food[ui.sheet.a.v],z=val(t.value)/x.g;NK.forEach(n=>$('m-'+n).value=dec(Math.round((x[n]||0)*z*10)/10))}
+  else if(t.id==='sc-f'){if(t.files[0])scanPhoto(t.files[0]);return}
   else if(t.id==='ai-f')$('ai-fn').textContent=t.files[0]?'Foto gewählt: '+t.files[0].name.slice(0,24):'Foto hinzufügen';
   else if(t.id==='f-meal'&&ui.sheet)ui.sheet.a.m=t.value;
   if(ui.sheet)live();snap()});
