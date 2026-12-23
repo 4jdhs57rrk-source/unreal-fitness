@@ -24,3 +24,11 @@ Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreibe
 
 ## Lokal starten
 `python3 -m http.server` und dann `http://localhost:8000` öffnen.
+
+## Freunde-Server
+
+`server/worker.js` ist ein kleiner Cloudflare Worker für 4-stellige Freundescodes, Anfragen und den freiwillig geteilten Stand.
+
+1. Im [Cloudflare-Dashboard](https://dash.cloudflare.com) unter **Workers & Pages** eine neue Anwendung anlegen und dieses Repository importieren.
+2. Projektname `unreal-fitness`, Build-Befehl leer lassen, Deploy-Befehl `npx wrangler deploy`.
+3. Die angezeigte Adresse mit `/api` am Ende in `index.html` bei `const API` eintragen. Solange dort nichts steht, laufen Freunde über verschickte Codes.

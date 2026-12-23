@@ -72,6 +72,9 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 156px}
 .cupx{width:84px;height:84px;margin:6px auto 0;color:#ffd633}.cupx svg{width:100%;height:100%;fill:#ffd63326;stroke:currentColor;stroke-width:1.300;stroke-linecap:round;stroke-linejoin:round}
 .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;text-align:center}.vs strong{font-size:44px;letter-spacing:-.03em;line-height:1}.vs>span{overflow-wrap:anywhere;font-weight:600}
 .du{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:12px 18px;gap:2px 12px;position:relative}.du+.du{border-top:1px solid var(--line)}.du p{grid-column:1/-1;text-align:center;font-size:14px;color:var(--mute)}.du span{color:var(--mute)}.du span:last-child{text-align:right}.du .win{color:#fff;font-weight:700}
+.fc{display:grid;gap:14px}.fc>button{display:flex;align-items:center;gap:12px;width:100%;text-align:left}.fc>button b{flex:1;font-size:34px;letter-spacing:.14em;line-height:1}.fc>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}.fc .inp{margin:0;background:#48484a80}.fc .pill,.row .pill:not(.yes){background:#ffffff1f;display:grid;place-items:center}.fc .btn{width:auto;padding-inline:18px}.pill.yes{background:#fff;color:#000}
+.sx{width:50px;height:30px;border-radius:15px;background:#48484a;flex:none;position:relative;transition:background .25s}.sx::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,.9,.25,1)}[aria-checked=true] .sx{background:#30d158}[aria-checked=true] .sx::after{transform:translateX(20px)}#shl .row:disabled{opacity:.4}
+.circ[data-new]{position:relative}.circ[data-new]::after{content:"";position:absolute;right:1px;top:1px;width:12px;height:12px;border-radius:50%;background:#ff375f;border:2px solid #000}
 /* Aufgeräumt */
 .stack>.inp,.find .inp{margin-top:0}.stack>.seg+.inp{margin-top:14px}.note .pill{flex:none}
 .row>svg[viewBox="0 0 24 24"]{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}[hidden]{display:none!important}
@@ -715,7 +718,7 @@ const dates=()=>Object.keys(cur()).filter(k=>k.startsWith('day-')).map(k=>k.slic
 const at=()=>ui.date||today();
 function save(id,patch){
   if(demo){demo[id]=merge(demo[id],patch);return render()}
-  store={...store,[id]:merge(store[id],patch)};render();
+  store={...store,[id]:merge(store[id],patch)};render();if(id!=='profile'||patch.name||patch.bw||patch.sex)syncSoon();
   if(mode==='local'){try{localStorage.setItem('unreal-fitness',JSON.stringify(store))}catch(e){toast('Speichern auf diesem Gerät nicht möglich')}return}
   pend++;
   queue[id]=(queue[id]||Promise.resolve()).then(async()=>{
@@ -826,7 +829,7 @@ const inits=n=>n.trim().split(/\s+/).slice(0,2).map(w=>[...w][0]||'').join('').t
 const ava=(st=stats())=>{const n=prof().name||'';return`<button class="ava" id="ava" data-a="profile" aria-label="Profil öffnen" style="--k:${st.n?RANKS[rk(st.total)][1]:'#58585c'}">${n?esc(inits(n)):ic('user')}</button>`};
 /* Was Markus mit jedem Gesamtrang dazubekommt */
 const FIT=['','Stirnband','Schweißbänder','Goldkette','Gewichthebergürtel','Schuhe in Rangfarbe','Umhang','Krone','Leuchten'];
-const cup=st=>`<div class="tr"><button class="circ" data-a="friends" aria-label="Freunde und Rangliste">${ic('cup')}</button>${ava(st)}</div>`;
+const cup=st=>`<div class="tr"><button class="circ" data-a="friends" aria-label="Freunde und Rangliste${online()&&!demo&&net().asks?.length?', neue Anfrage':''}" ${online()&&!demo&&net().asks?.length?'data-new':''}>${ic('cup')}</button>${ava(st)}</div>`;
 const dnav=()=>`<div style="display:flex;gap:8px"><button class="circ" data-a="day" data-v="-1" aria-label="Tag zurück">${ic('l')}</button><button class="circ" data-a="day" data-v="1" aria-label="Tag vor">${ic('r')}</button></div>`;
 const V={
 body(){const st=stats(),i=rk(st.total),has=st.n>0;
@@ -949,19 +952,24 @@ const goalForm=(t,g,act)=>head(t)+`<div class="stack"><div class="grid">${['kcal
 const readGoal=()=>({kcal:Math.round(val($('g-kcal').value)),p:Math.round(val($('g-p').value)),c:Math.round(val($('g-c').value)),f:Math.round(val($('g-f').value))});
 const CHK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
 const mealNow=()=>{const h=new Date().getHours();return h<11?'b':h<15?'l':h<18?'s':'d'};
+const shareTxt=()=>{const S=shares(),n=Object.keys(SHARE).filter(k=>S[k]).length;return!S.on||!n?'Nichts':n===4?'Alles':n+' von 4'};
+const shareList=()=>{const S=shares(),row=(k,l,on,dis)=>`<button class="row" role="switch" aria-checked="${on}" data-a="sh" data-v="${k}" ${dis?'disabled':''}><b class="g">${l}</b><i class="sx"></i></button>`;return`<div class="list" id="shl">${row('on','Meinen Stand teilen',S.on)}${Object.entries(SHARE).map(([k,l])=>row(k,l,S.on&&S[k],!S.on)).join('')}</div>`};
 const SH={
-friends(){const a=ui.sheet.a,v=a.v||'rank',F=mates();
-  const foot=`<button class="btn" data-a="invite">${F.length?'Meinen Stand schicken':'Freund einladen'}</button><div class="links"><button class="link" data-a="pastecode">Code einfügen</button></div>`;
-  if(!F.length)return head('Freunde')+`<div class="stack"><div class="cupx">${ic('cup')}</div><p style="text-align:center">Schickt euch gegenseitig euren Code und messt euch.</p>${foot}</div>`;
+friends(){const a=ui.sheet.a,v=a.v||'rank',F=mates(),on=online()&&!demo,N=net();
+  if(on&&!N.code)return head('Freunde')+`<div class="stack"><div class="cupx">${ic('cup')}</div><p style="text-align:center">Hol dir deinen Code aus 4 Zahlen. Damit finden dich deine Freunde.</p>${shareList()}<button class="btn" data-a="join">Meinen Code holen</button><p class="mute sm" style="text-align:center">Dein Name und was du teilst, liegen dafür auf dem Server der App. Deinen Stand sehen nur Freunde, deinen Namen auch die, denen du eine Anfrage schickst. Essen und Körpergewicht bleiben immer auf deinem Handy.</p></div>`;
+  const foot=on?`<div class="card fc"><button data-a="invite" aria-label="Meinen Code ${N.code} teilen"><span class="mute">Dein Code</span><b class="num">${N.code}</b><span class="pill">Teilen</span></button><div><input id="f-num" class="inp num" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Code deines Freundes" placeholder="Code von Freund"><button class="btn" data-a="addnum">Hinzufügen</button></div></div>${(N.sent||[]).length?`<div class="list">${N.sent.map(c=>`<div class="row"><span class="g">Anfrage an <b class="num">${esc(c)}</b></span><button class="pill" data-a="unmate" data-v="${esc(c)}">Zurückziehen</button></div>`).join('')}</div>`:''}<div class="list"><button class="row" data-a="share"><b class="g">Was ich teile</b><span class="mute">${shareTxt()}</span></button></div>`:`<button class="btn" data-a="invite">${F.length?'Meinen Stand schicken':'Freund einladen'}</button><div class="links"><button class="link" data-a="pastecode">Code einfügen</button></div>`;
+  const asks=on&&(N.asks||[]).length?`<div class="list">${N.asks.map(f=>`<div class="row"><span class="g"><b>${esc(f.name)}</b><br><span class="mute sm">möchte dein Freund sein</span></span><button class="circ" data-a="unmate" data-v="${esc(f.code)}" aria-label="${esc(f.name)} ablehnen">${ic('x')}</button><button class="pill yes" data-a="addnum" data-v="${esc(f.code)}">Annehmen</button></div>`).join('')}</div>`:'';
+  if(!F.length)return head('Freunde')+`<div class="stack">${asks||`<div class="cupx">${ic('cup')}</div>`}<p style="text-align:center">${on?'Gib den Code eines Freundes ein oder schick ihm deinen.':'Schickt euch gegenseitig euren Code und messt euch.'}</p>${foot}</div>`;
   const all=[mySum(),...F],ids=v==='ex'?[...EX.filter(e=>all.some(o=>o.b[e.id])).map(e=>({k:'b',id:e.id,n:e.name,e})),...CARDIO.filter(c=>all.some(o=>o.c[c.id])).map(c=>({k:'c',id:c.id,n:c.n}))].sort((x,y)=>ABC(x.n,y.n)):[];
   const cnt=x=>all.filter(o=>o[x.k][x.id]).length,sel=ids.find(x=>x.k+x.id===a.x)||[...ids].sort((x,y)=>cnt(y)-cnt(x))[0];
-  const val=o=>v==='rank'?o.total:v==='act'?act(o):sel&&o[sel.k][sel.id]?(sel.k==='b'?o.b[sel.id].m:o.c[sel.id].km*1e4+o.c[sel.id].min):-1;
+  const val=o=>v==='rank'?o.total??-1:v==='act'?act(o):sel&&o[sel.k][sel.id]?(sel.k==='b'?o.b[sel.id].m:o.c[sel.id].km*1e4+o.c[sel.id].min):-1;
   const txt=o=>v==='rank'?`<b style="color:${RANKS[rk(o.total)][1]}">${RANKS[rk(o.total)][0]}</b>`:v==='act'?daysTxt(act(o)):sel.k==='b'?setTxt(sel.e,o.b[sel.id]):caBest(o.c[sel.id]);
-  const R=all.map(o=>({o,y:val(o)})).filter(x=>x.y>=0).sort((x,y)=>y.y-x.y);
-  return head('Freunde')+`<div class="stack"><div class="seg">${[['rank','Rang'],['act','Aktivität'],['ex','Übung']].map(([k,l])=>`<button data-a="ftop" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>${v==='ex'&&sel?`<div class="ml" style="justify-content:center"><select id="f-x" aria-label="Übung" style="max-width:100%">${ids.map(x=>`<option value="${x.k+x.id}" ${x===sel?'selected':''}>${x.n}</option>`).join('')}</select></div>`:''}
-  <div class="list">${R.map(({o,y})=>{const n=1+R.filter(x=>x.y>y).length;return`<${o.me?'div':'button'} class="row ${o.me?'me':''}" ${o.me?'':`data-a="duel" data-v="${esc(o.id)}"`}><span class="pl p${n}">${n}</span><span class="g"><b>${o.me?'Du':esc(o.name)}</b>${!o.me&&since(o)?`<br><span class="mute sm">${since(o)}</span>`:''}</span><span class="num">${txt(o)}</span></${o.me?'div':'button'}>`}).join('')}</div>${foot}</div>`},
-duel({v}){const f=mates().find(x=>x.id===v);if(!f)return head('Freunde');const a=mySum(),L=duels(a,f),x=L.filter(d=>d[1]>d[2]).length,y=L.filter(d=>d[2]>d[1]).length;
-  return head('Battle')+`<div class="stack"><div class="card vs"><span>${gem(rk(a.total),44)}<br>Du</span><strong class="num">${x} : ${y}</strong><span>${gem(rk(f.total),44)}<br>${esc(f.name)}</span></div><div class="list num">${L.map(([n,p,q,t])=>`<div class="du"><p>${n}</p><span class="${p>=q?'win':''}">${t(a)}</span><span class="${q>=p?'win':''}">${t(f)}</span></div>`).join('')}</div>${since(f)?`<p class="mute sm" style="text-align:center">${esc(f.name)}: ${since(f)}</p>`:''}<button class="btn red" data-a="delmate" data-v="${esc(v)}">Freund entfernen</button></div>`},
+  const Z=all.map(o=>({o,y:val(o)})),R=Z.filter(x=>x.y>=0).sort((x,y)=>y.y-x.y),H=v==='ex'?[]:Z.filter(x=>x.y<0);
+  return head('Freunde')+`<div class="stack">${asks}<div class="seg">${[['rank','Rang'],['act','Aktivität'],['ex','Übung']].map(([k,l])=>`<button data-a="ftop" data-v="${k}" aria-pressed="${k===v}">${l}</button>`).join('')}</div>${v==='ex'&&sel?`<div class="ml" style="justify-content:center"><select id="f-x" aria-label="Übung" style="max-width:100%">${ids.map(x=>`<option value="${x.k+x.id}" ${x===sel?'selected':''}>${x.n}</option>`).join('')}</select></div>`:''}
+  <div class="list">${R.map(({o,y})=>{const n=1+R.filter(x=>x.y>y).length;return`<${o.me?'div':'button'} class="row ${o.me?'me':''}" ${o.me?'':`data-a="duel" data-v="${esc(o.id)}"`}><span class="pl p${n}">${n}</span><span class="g"><b>${o.me?'Du':esc(o.name)}</b>${!o.me&&since(o)?`<br><span class="mute sm">${since(o)}</span>`:''}</span><span class="num">${txt(o)}</span></${o.me?'div':'button'}>`}).join('')}${H.map(({o})=>`<button class="row" data-a="duel" data-v="${esc(o.id)}"><span class="pl">–</span><b class="g">${esc(o.name)}</b><span class="mute">Nicht geteilt</span></button>`).join('')}</div>${foot}</div>`},
+share(){return head('Was ich teile')+`<div class="stack">${shareList()}<p class="mute sm">Das sehen nur deine Freunde. Essen und Körpergewicht werden nie geteilt.</p><button class="btn red" data-a="leave">Online-Profil löschen</button></div>`},
+duel({v}){const f=mates().find(x=>x.id===v);if(!f)return head('Freunde');const a=mySum(),L=duels(a,f),sec=f.net&&!L.length;if(sec)return head(esc(f.name))+`<div class="stack"><p class="mute" style="text-align:center">${esc(f.name)} teilt gerade nichts, worin ihr euch messen könnt.</p><button class="btn red" data-a="delmate" data-v="${esc(v)}">Freund entfernen</button></div>`;const x=L.filter(d=>d[1]>d[2]).length,y=L.filter(d=>d[2]>d[1]).length;
+  return head('Battle')+`<div class="stack"><div class="card vs"><span>${gem(rk(a.total),44)}<br>Du</span><strong class="num">${x} : ${y}</strong><span>${f.total===null?'':gem(rk(f.total),44)+'<br>'}${esc(f.name)}</span></div><div class="list num">${L.map(([n,p,q,t])=>`<div class="du"><p>${n}</p><span class="${p>=q?'win':''}">${t(a)}</span><span class="${q>=p?'win':''}">${t(f)}</span></div>`).join('')}</div>${since(f)?`<p class="mute sm" style="text-align:center">${esc(f.name)}: ${since(f)}</p>`:''}<button class="btn red" data-a="delmate" data-v="${esc(v)}">Freund entfernen</button></div>`},
 code({t}){return head(t?'Code verschicken':'Code einfügen')+`<div class="stack"><textarea id="f-code" class="inp" style="min-height:130px" autocomplete="off" aria-label="Code" placeholder="Nachricht deines Freundes hier einfügen" ${t?'readonly':''}>${esc(t||'')}</textarea>${t?'<p class="mute sm">Kopiere den Text und schick ihn deinem Freund.</p>':'<button class="btn" data-a="addmate">Hinzufügen</button>'}</div>`},
 incoming({code}){const o=rdCode(code);return head('Battle')+`<div class="stack" style="text-align:center">${gem(rk(o.total),72).replace('style="','style="display:block;margin:auto;')}<h3>${esc(o.name)} fordert dich heraus</h3><button class="btn" data-a="accept">Annehmen</button>${matchMedia('(display-mode:standalone)').matches?'':'<p class="mute sm">Nutzt du die App vom Home-Bildschirm? Dann kopiere stattdessen die Nachricht und tippe dort auf Pokal, „Code einfügen“.</p>'}</div>`},
 key(){return head('Markus freischalten')+`<div class="stack"><ol style="margin:0;padding-left:22px;line-height:1.6"><li>In der <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" style="color:#fff">Claude Console</a> anmelden</li><li>Unter Billing ein kleines Guthaben aufladen</li><li>Unter API Keys einen Schlüssel erstellen und kopieren</li><li>Hier einfügen und sichern</li></ol><label class="fld">API-Schlüssel<input id="k-key" type="password" autocomplete="off" placeholder="${getKey()?'Neuen Schlüssel einfügen':'sk-ant-…'}"></label><button class="btn" data-a="savekey">Sichern</button>${getKey()?'<button class="btn red" data-a="delkey">Schlüssel entfernen</button>':''}<p class="mute sm">Der Schlüssel bleibt auf diesem Gerät und geht nur an Anthropic. Setz dir in der Console ein Ausgabenlimit.</p></div>`},
@@ -1138,7 +1146,10 @@ async function lookup(code){
   finally{clearTimeout(to)}
 }
 
-/* ---------- Freunde: kein Server, jeder schickt seinen Stand als Code ---------- */
+/* ---------- Freunde ---------- */
+/* Adresse des kleinen Servers (server/worker.js). Leer: Freunde wie früher über verschickte Codes */
+const API='';
+const online=()=>!!API&&solo;
 const APP='https://4jdhs57rrk-source.github.io/unreal-fitness/';
 const gap=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
 /* eigener Stand; Essen und Körpergewicht bleiben draußen */
@@ -1155,13 +1166,30 @@ function rdCode(t){try{
   F[6].split(';').forEach(l=>{const[i,kg,r,sc,m]=l.split(',');if(EX.some(e=>e.id===i))b[i]={kg:z(kg,1000),r:z(r,3600),sc:z(sc,100)/100,m:z(m,5000)}});
   F[7].split(';').forEach(l=>{const[i,min,km]=l.split(',');if(caBy(i))k[i]={min:z(min,1440),km:z(km,1000)}});
   return{id:F[1],name,t:F[3]>today()?today():F[3],total:z(F[4],1000)/1000,bits:z(parseInt(F[5],36),2**30-1),b,c:k}}catch(e){return null}}
-const mates=()=>Object.entries(prof().friends||{}).filter(x=>x[1]).map(([id,v])=>{const o=rdCode(v.code);return o&&{...o,id}}).filter(Boolean);
+/* Vom Server: 4-stelliger Code, Anfragen, und was Freunde teilen. Nichts davon ungeprüft übernehmen */
+const SHARE={total:'Rang',b:'Bestleistungen',bits:'Trainingstage',c:'Ausdauer'},net=()=>prof().net||{},shares=()=>({on:true,total:true,b:true,bits:true,c:true,...prof().share});
+function rdNet(f){const d=isO(f.data)?f.data:{},z=(x,m)=>{const n=Number(x);return isFinite(n)&&n>=0?Math.min(n,m):0},t=/^\d{4}-\d\d-\d\d$/.test(d.t)&&!isNaN(dt(d.t))?d.t:today(),b={},c={};
+  if(isO(d.b))for(const e of EX){const x=d.b[e.id];if(isO(x))b[e.id]={kg:z(x.kg,1000),r:z(x.r,3600),sc:z(x.sc,1),m:z(x.m,5000)}}
+  if(isO(d.c))for(const q of CARDIO){const x=d.c[q.id];if(isO(x))c[q.id]={min:z(x.min,1440),km:z(x.km,1000)}}
+  return{id:'n'+f.code,net:true,name:String(f.name).slice(0,30),t:t>today()?today():t,total:'total'in d?z(d.total,1):null,bits:'bits'in d?z(d.bits,2**30-1):null,b,c}}
+/* nur Ausgewähltes verlässt das Handy */
+function mine(){const S=shares(),m=mySum(),o={};if(!S.on)return null;for(const k in SHARE)if(S[k])o[k]=m[k];return Object.keys(o).length?{t:m.t,...o}:null}
+let netBusy=null,netT=0;
+async function call(op,x={}){const P=prof();const res=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:P.net?.token,op,...(op==='delete'?{}:{name:P.name,data:mine()}),...x}),signal:AbortSignal.timeout?.(12000)});return res.json()}
+const keep=r=>{const N=net(),n={code:r.code,friends:r.friends,asks:r.asks,sent:r.sent};if(JSON.stringify([N.code,N.friends,N.asks,N.sent])!==JSON.stringify([n.code,n.friends,n.asks,n.sent])){save('profile',{net:n});if(ui.sheet?.n==='friends'&&document.activeElement?.id!=='f-num')paintSheet()}};
+/* Abgleich im Hintergrund: still, wenn gerade kein Netz da ist */
+async function sync(){if(!online()||demo||!net().code||!prof().name||netBusy)return;netBusy=1;try{const r=await call('sync');if(r.gone)save('profile',{net:{code:null,friends:[],asks:[],sent:[]}});else if(!r.error)keep(r)}catch(e){}finally{netBusy=null}}
+const syncSoon=()=>{clearTimeout(netT);netT=setTimeout(sync,2500)};
+/* Knopfdruck: Antwort oder Fehler zeigen */
+async function ask(op,x){try{const r=await call(op,x);if(r.error){toast(r.error);return null}if(r.gone&&op!=='delete'){save('profile',{net:{code:null,friends:[],asks:[],sent:[]}});open('friends',{v:'rank'});toast('Hol dir einen neuen Code');return null}if(op!=='delete')keep(r);if(r.info)toast(r.info);return r}catch(e){toast('Keine Verbindung. Versuch es gleich noch einmal');return null}}
+const mates=()=>[...(online()&&!demo?(net().friends||[]).map(rdNet):[]),...old()];
+const old=()=>Object.entries(prof().friends||{}).filter(x=>x[1]).map(([id,v])=>{const o=rdCode(v.code);return o&&{...o,id}}).filter(Boolean);
 /* Trainingstage der letzten 30 Tage, vom Stand des Codes auf heute gerechnet */
-const act=o=>{const a=Math.max(0,gap(o.t,today()));let n=0;for(let i=0;i+a<30;i++)if(o.bits&1<<i)n++;return n};
+const act=o=>{if(o.bits===null)return -1;const a=Math.max(0,gap(o.t,today()));let n=0;for(let i=0;i+a<30;i++)if(o.bits&1<<i)n++;return n};
 const daysTxt=n=>n===1?'1 Tag':n+' Tage',caBest=x=>x.km?nf(x.km,2)+' km':nf(x.min)+' Min.';
 const since=o=>{const n=gap(o.t,today());return n<=0?'':n===1?'Stand gestern':'Stand '+dt(o.t).toLocaleDateString('de-DE',{day:'numeric',month:'short'})};
 /* alles, worin sich zwei messen: [Name, mein Wert, sein Wert, Text] */
-function duels(a,f){const L=[['Gesamtrang',a.total,f.total,o=>RANKS[rk(o.total)][0]],['Trainiert in 30 Tagen',act(a),act(f),o=>daysTxt(act(o))]];
+function duels(a,f){const L=[];if(f.total!==null)L.push(['Gesamtrang',a.total,f.total,o=>RANKS[rk(o.total)][0]]);if(f.bits!==null)L.push(['Trainiert in 30 Tagen',act(a),act(f),o=>daysTxt(act(o))]);
   EX.filter(e=>a.b[e.id]&&f.b[e.id]).sort((x,y)=>ABC(x.name,y.name)).forEach(e=>L.push([e.name,a.b[e.id].m,f.b[e.id].m,o=>setTxt(e,o.b[e.id])]));
   CARDIO.filter(c=>a.c[c.id]&&f.c[c.id]).sort((x,y)=>ABC(x.n,y.n)).forEach(c=>{const u=a.c[c.id].km&&f.c[c.id].km?'km':'min';L.push([c.n,a.c[c.id][u],f.c[c.id][u],o=>u==='km'?nf(o.c[c.id].km,2)+' km':nf(o.c[c.id].min)+' Min.'])});return L}
 function addMate(t){const o=rdCode(t);if(!o){toast('Darin ist kein gültiger Code');return false}if(o.id===prof().fid){toast('Das ist dein eigener Code');return false}
@@ -1206,14 +1234,19 @@ scan:()=>{const m=$('f-meal')?.value||ui.sheet?.a.m;open('scan',{m:MEALS[m]?m:me
 sccode(){const c=$('sc-c').value.replace(/\D/g,'');if(!eanOk(c))return toast('Diese Nummer stimmt nicht. Bitte noch einmal prüfen.');stopCam();lookup(c)},
 amt(v){$('po-g').value=v;live()},
 addprod(){const x=ui.sheet.a.x,g=val($('po-g').value);if(!g||g>10000)return toast('Bitte eine Menge eintragen');putFood([{name:x.n,g,...Object.fromEntries(NK.map((n,i)=>[n,x.v[i]*g/100]))}],$('f-meal').value)},
-weigh:()=>open('weigh'),friends:()=>open('friends',{v:'rank'}),ftop:v=>open('friends',{v}),duel:v=>open('duel',{v}),
-async invite(){if(demo)return toast('Beende zuerst das Beispiel');if(!prof().name){open('profile');return toast('Trag zuerst deinen Namen ein')}
+weigh:()=>open('weigh'),friends:()=>{open('friends',{v:'rank'});sync()},share:()=>open('share'),
+sh(v){const S=shares();save('profile',{share:{[v]:!S[v]}});$('shl').outerHTML=shareList();if(net().code)syncSoon()},
+async join(b){if(demo)return toast('Beende zuerst das Beispiel');if(!prof().name){open('profile');return toast('Trag zuerst deinen Namen ein')}if(netBusy)return;netBusy=1;try{save('profile',{net:{token:net().token||[...crypto.getRandomValues(new Uint8Array(20))].map(x=>x.toString(16).padStart(2,'0')).join('')}});if(await ask('join'))paintSheet()}finally{netBusy=null}},
+async addnum(v){const i=$('f-num'),c=v||i.value.replace(/\D/g,'');if(c.length!==4)return toast('Der Code hat 4 Zahlen');if(await ask('add',{code:c})){if(!v){i.value='';i.blur()}if(ui.sheet?.n==='friends')paintSheet()}},
+async unmate(v){if(await ask('remove',{code:v})&&ui.sheet?.n==='friends')paintSheet()},
+async leave(b){const el=[...document.querySelectorAll('#sheet [data-a=leave]')].pop();if(!el.dataset.ok){el.dataset.ok=1;el.textContent='Wirklich löschen? Code und Freunde sind dann weg';return}if(await ask('delete')){save('profile',{net:null});open('friends',{v:'rank'});toast('Online-Profil gelöscht')}},ftop:v=>open('friends',{v}),duel:v=>open('duel',{v}),
+async invite(){if(demo)return toast('Beende zuerst das Beispiel');if(online()){const t=`Füg mich in Unreal Fitness hinzu. Tippe auf den Pokal und gib meinen Code ein: ${net().code}\n${APP}`;if(navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('Kopiert. Schick es deinem Freund')}catch(e){toast('Dein Code ist '+net().code)}return}if(!prof().name){open('profile');return toast('Trag zuerst deinen Namen ein')}
   if(!prof().fid)save('profile',{fid:uid()});const t=`Battle mich in Unreal Fitness! Kopiere diese Nachricht und tippe in der App auf den Pokal, dann auf „Code einfügen“.\n${APP}#f=${mkCode(mySum())}`;
   if(navigator.share)try{return await navigator.share({text:t})}catch(e){if(e.name==='AbortError')return}
   try{await navigator.clipboard.writeText(t);toast('Kopiert. Schick es deinem Freund')}catch(e){open('code',{t})}},
 async pastecode(){if(demo)return toast('Beende zuerst das Beispiel');let t='';try{t=await navigator.clipboard.readText()}catch(e){}if(rdCode(t)&&rdCode(t).id!==prof().fid)return addMate(t);open('code')},
 addmate:()=>addMate($('f-code').value),accept(){addMate(ui.sheet.a.code)},
-delmate(v){const o=prof().friends[v];save('profile',{friends:{[v]:null}});open('friends',{v:'rank'});toast('Freund entfernt',()=>{save('profile',{friends:{[v]:o}});if(ui.sheet?.n==='friends')paintSheet()})},
+async delmate(v){if(v[0]==='n'&&!prof().friends?.[v]){if(await ask('remove',{code:v.slice(1)})){open('friends',{v:'rank'});toast('Freund entfernt')}return}const o=prof().friends[v];save('profile',{friends:{[v]:null}});open('friends',{v:'rank'});toast('Freund entfernt',()=>{save('profile',{friends:{[v]:o}});if(ui.sheet?.n==='friends')paintSheet()})},
 
 savew(){const w=Math.round(val($('w-kg').value)*10)/10;if(w<30||w>350)return toast('Bitte ein Gewicht zwischen 30 und 350 kg eintragen');setBw(w);close();toast('Gewicht gesichert')},
 delw(v){const o=day(v).bw;save('day-'+v,{bw:null});const L=weights();if(L.length)save('profile',{bw:L[L.length-1].y});paintSheet();toast('Eintrag gelöscht',()=>{setBw(o,v);if(ui.sheet?.n==='weigh')paintSheet()})},
@@ -1287,6 +1320,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{if(e.target.id==='f-x'){ui.sheet.a.x=e.target.value;return paintSheet()}if(e.target.id==='wr'){ui.wr=+e.target.value;render()}});
 document.addEventListener('change',e=>ui.sheet&&e.target.tagName==='SELECT'&&live());
 /* Zustand über eine neue Version retten */
+setTimeout(sync,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden&&/friends|duel/.test(ui.sheet?.n))sync()},8000);
 const hot=window.claude?.hot;
 function snap(){hot?.snapshot?.(()=>({tab:ui.tab,date:ui.date,demo:!!demo,sheet:ui.sheet,ai,f:Object.fromEntries([...$('sheet').querySelectorAll('input:not([type=file]):not([type=password]),select,textarea')].map(x=>[x.id,x.value]))}))}
 let pendSheet=null;
