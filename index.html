@@ -9,13 +9,14 @@
 :root{color-scheme:dark;--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--line:#38383a;--ink:#fff;--mute:#a1a1a8;--kcal:#ff375f;--p:#ff6b4a;--c:#ffd426;--f:#4cb8ff;--ac:#8e8e93}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--bg);-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body,*{touch-action:pan-x pan-y}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;padding-bottom:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;position:fixed;inset:0;overflow:hidden}
+#scroll{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch}
 h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.08;letter-spacing:-.022em;font-weight:700}
 h2{font-size:22px;letter-spacing:-.015em;line-height:1.2}h3{font-size:17px;font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}
 button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
-main{max-width:1080px;margin:auto;padding:24px max(16px,3vw)}
+main{max-width:1080px;margin:auto;padding:24px max(16px,3vw) 124px}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;min-height:44px}
 .mute{color:var(--mute)}.sm{font-size:14px}.num{font-variant-numeric:tabular-nums}
 .card{background:var(--card);border-radius:22px;padding:18px}
@@ -33,7 +34,7 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw)}
 .row+.row::before{content:"";position:absolute;top:0;left:18px;right:0;height:1px;background:var(--line)}
 .row .g{flex:1}.row b{font-weight:600}
 .bar{height:6px;border-radius:3px;background:var(--card2);overflow:hidden;margin-top:7px}.bar i{display:block;height:100%;border-radius:3px;background:var(--k,var(--ac))}
-.tabs{position:fixed;z-index:5;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(420px,calc(100% - 24px));background:rgba(40,40,43,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:32px;padding:5px;border:1px solid #ffffff1a}
+.tabs{position:absolute;z-index:5;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;width:min(420px,calc(100% - 24px));background:rgba(40,40,43,.86);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:32px;padding:5px;border:1px solid #ffffff1a}
 .tabs button{flex:1;min-height:54px;border-radius:27px;font-size:13px;font-weight:500;color:#c4c4ca;display:grid;place-items:center;align-content:center;gap:2px}
 .tabs [aria-current]{background:#ffffff1f;color:#fff}
 /* Körper */
@@ -61,6 +62,8 @@ main{max-width:1080px;margin:auto;padding:24px max(16px,3vw)}
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .week button{min-height:66px;border-radius:16px;font-size:13px;color:var(--mute);display:grid;place-content:center;justify-items:center;gap:2px}
 .week b{font-size:18px;color:#fff}.week i{width:6px;height:6px;border-radius:50%;background:transparent}.week .has i{background:var(--ac)}.week [aria-pressed=true]{background:var(--card2)}
+.kc{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:10px;align-items:center;margin:12px 0 6px}.kc button{width:48px;height:48px;border-radius:50%;background:#48484a;font-size:26px;line-height:1}
+.kc input{width:100%;height:56px;border:0;border-radius:15px;background:var(--card2);text-align:center;font-size:32px;font-weight:700;letter-spacing:-.03em;color:#fff}
 /* Blatt */
 .shade{position:fixed;inset:0;z-index:10;background:#000a;display:none;align-items:flex-end;justify-content:center}.shade.open{display:flex}
 .sheet{background:#1c1c1e;width:min(560px,100%);max-height:92%;overflow:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;padding:16px 18px 30px}
@@ -82,7 +85,7 @@ input::placeholder,textarea::placeholder{color:#98989f}
 .note{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--card2);border-radius:16px;padding:8px 8px 8px 16px;margin-bottom:16px;font-size:15px}
 svg.line{width:100%;height:150px;display:block}
 </style></head><body>
-<main id="app"><h1>Unreal Fitness</h1><p class="mute">Deine Daten werden geladen …</p></main>
+<div id="scroll"><main id="app"><h1>Unreal Fitness</h1><p class="mute">Deine Daten werden geladen …</p></main></div>
 <nav class="tabs" id="tabs" aria-label="Bereiche"></nav>
 <div class="shade" id="shade"><div class="sheet" id="sheet" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 <div id="toast" role="status"></div>
@@ -353,20 +356,22 @@ food(){const k=at(),g=goal(k),t=sumFood(k),F=items(day(k).food),left=g.kcal-t.kc
   <div class="card"><div class="sum"><div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="64" fill="none" stroke="#3a1720" stroke-width="15"/><circle cx="75" cy="75" r="64" fill="none" stroke="var(--kcal)" stroke-width="15" stroke-linecap="round" stroke-dasharray="${Math.max(.01,Math.min(1,t.kcal/(g.kcal||1))*C)} ${C}" ${t.kcal?'':'opacity="0"'}/></svg><div><b class="num">${nf(Math.abs(left))}</b><span class="mute sm">kcal ${left<0?'drüber':'übrig'}</span></div></div>
   <div>${mac('Eiweiß','p','var(--p)')}${mac('Kohlenhydrate','c','var(--c)')}${mac('Fett','f','var(--f)')}</div></div>
   <div class="three num"><span><b>${nf(t.fib)} g</b><span class="mute">Ballaststoffe</span></span><span><b>${nf(t.sug)} g</b><span class="mute">Zucker</span></span><span><b>${nf(t.salt,1)} g</b><span class="mute">Salz</span></span></div>
-  <div class="mac" style="align-items:center;margin-top:8px"><span class="num mute">${nf(t.kcal)} von ${nf(g.kcal)} kcal</span><button class="link" data-a="daygoal">Ziel für diesen Tag</button></div></div>
+  <div class="mac" style="align-items:center;margin-top:8px"><span class="num mute">${nf(t.kcal)} von ${nf(g.kcal)} kcal</span><button class="link" data-a="${ty==='own'?'daygoal':'goal'}" data-v="${ty}">${{train:'Trainingstag anpassen',rest:'Ruhetag anpassen',own:'Werte anpassen'}[ty]}</button></div></div>
   <button class="ask" data-a="food" data-v="ai">${SPARK}<div><b>Was hast du gegessen?</b><span>Beschreiben oder fotografieren, die KI rechnet</span></div></button></section>
   <section class="stack">${Object.entries(MEALS).map(([m,l])=>{const a=F.filter(x=>x.meal===m);return`<div><div class="sec" style="margin:0 0 6px"><h3>${l} ${a.length?`<span class="mute num" style="font-weight:400">${nf(a.reduce((s,x)=>s+x.kcal,0))} kcal</span>`:''}</h3><button class="circ" data-a="food" data-v="find" data-m="${m}" aria-label="${l} hinzufügen">${ic('plus')}</button></div>${a.length?`<div class="list">${a.map(x=>`<button class="row" data-a="editfood" data-v="${x.id}"><span class="g"><b>${esc(x.name)}</b><br><span class="mute num sm">${x.g?nf(x.g)+' g, ':''}E ${nf(x.p)}, KH ${nf(x.c)}, F ${nf(x.f)}</span></span><span class="num">${nf(x.kcal)}</span></button>`).join('')}</div>`:''}</div>`}).join('')}</section></div>`},
-goal(){const P=prof(),gl=g=>`${nf(g.kcal)} kcal<br><span class="mute sm">E ${nf(g.p)}, KH ${nf(g.c)}, F ${nf(g.f)}</span>`;
+goal(){const P=prof();
   return`<div class="top"><h1>Ziele</h1><claude-share></claude-share></div><div class="two"><section>
-  <div class="sec"><h2>Tagesbedarf</h2><button class="link" data-a="calc">Berechnen</button></div><div class="list">${['train','rest'].map(t=>`<button class="row" data-a="goal" data-v="${t}"><span class="g"><b>${t==='train'?'Trainingstag':'Ruhetag'}</b></span><span class="num" style="text-align:right">${gl(P.goals[t])}</span></button>`).join('')}</div>
+  <div class="sec"><h2>Tagesbedarf</h2><button class="link" data-a="calc">Berechnen</button></div><div class="stack">${['train','rest'].map(t=>{const g=P.goals[t],l=t==='train'?'Trainingstag':'Ruhetag';return`<div class="card"><label for="k-${t}"><h3>${l} <span class="mute" style="font-weight:400">kcal pro Tag</span></h3></label><div class="kc"><button id="km-${t}" data-a="kstep" data-v="${t}" data-d="-50" aria-label="${l}: 50 kcal weniger">−</button><input id="k-${t}" data-k="${t}" class="num" inputmode="numeric" autocomplete="off" value="${Math.round(+g.kcal||0)}"><button id="kp-${t}" data-a="kstep" data-v="${t}" data-d="50" aria-label="${l}: 50 kcal mehr">+</button></div><div class="mac" style="align-items:center"><span class="mute num">E ${nf(g.p)} g, KH ${nf(g.c)} g, F ${nf(g.f)} g</span><button class="link" data-a="goal" data-v="${t}">Makros ändern</button></div></div>`}).join('')}</div>
   <div class="sec"><h2>Körperdaten</h2></div><div class="list"><button class="row" data-a="profile"><span class="g"><b>Körpergewicht</b></span><span class="num">${nf(P.bw,1)} kg</span></button><button class="row" data-a="profile"><span class="g"><b>Rangtabelle</b></span><span>${P.sex==='f'?'Frauen':'Männer'}</span></button></div>
   <p class="mute sm" style="margin:12px 4px">${mode==='local'?'Deine Einträge liegen nur in diesem Browser.':'Deine Einträge sind privat und auf allen deinen Geräten da.'}</p>
   <div class="sec"><h2>App</h2></div><div class="list">${solo?`<button class="row" data-a="key"><span class="g"><b>KI-Schlüssel</b></span><span class="mute">${getKey()?'Hinterlegt':'Fehlt'}</span></button>`:''}<button class="row" data-a="backup"><span class="g"><b>Daten sichern und übertragen</b></span></button></div></section>
   <section><div class="sec"><h2>Wochenplan</h2></div><div class="list">${WD.map((w,n)=>{const t=P.plan[n],g=t==='own'?(P.goals['w'+n]||P.goals.train):P.goals[t];return`<button class="row" data-a="plan" data-v="${n}"><span class="g"><b>${w}</b><br><span class="mute sm">${{train:'Trainingstag',rest:'Ruhetag',own:'Eigene Werte'}[t]}</span></span><span class="num">${nf(g.kcal)} kcal</span></button>`}).join('')}</div></section></div>`}};
+let shown='';
 function render(){
   $('tabs').innerHTML=[['body','Körper'],['gym','Training'],['food','Essen'],['goal','Ziele']].map(([k,l])=>`<button data-a="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${ic(k)}${l}</button>`).join('');
-  if(mode==='load'&&!demo){$('app').innerHTML=`<h1>Unreal Fitness</h1><p class="mute" style="margin-top:8px">${loadMsg||'Deine Daten werden geladen …'}</p>`;return}
-  $('app').innerHTML=(demo?'<div class="note"><span>Beispieldaten. Nichts davon wird gespeichert.</span><button class="pill" data-a="undemo">Beenden</button></div>':'')+V[ui.tab]();
+  if(mode==='load'&&!demo){shown='';$('app').innerHTML=`<h1>Unreal Fitness</h1><p class="mute" style="margin-top:8px">${loadMsg||'Deine Daten werden geladen …'}</p>`;return}
+  const html=(demo?'<div class="note"><span>Beispieldaten. Nichts davon wird gespeichert.</span><button class="pill" data-a="undemo">Beenden</button></div>':'')+V[ui.tab]();
+  if(html===shown)return;const f=document.activeElement?.closest?.('#app')&&document.activeElement.id;shown=html;$('app').innerHTML=html;if(f)$(f)?.focus({preventScroll:true});
 }
 
 /* ---------- Blätter ---------- */
@@ -411,9 +416,9 @@ function line(H,c){const ys=H.map(h=>h.y),lo=Math.min(...ys),hi=Math.max(...ys),
   return`<svg class="line" viewBox="0 0 300 150" role="img" aria-label="Von ${nf(ys[0],1)} auf ${nf(ys[L],1)}"><path d="M${H.map((h,i)=>X(i)+' '+Y(h.y)).join('L')}" fill="none" stroke="${c}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${H.map((h,i)=>`<circle cx="${X(i)}" cy="${Y(h.y)}" r="${i===L?6:3}" fill="${c}"><title>${nice(h.k)}: ${nf(h.y,1)}</title></circle>`).join('')}<g fill="#fff" font-size="14" font-weight="600"><text x="10" y="${Y(ys[0])-12}">${nf(ys[0],1)}</text><text x="290" y="${Y(ys[L])-12}" text-anchor="end">${nf(ys[L],1)}</text></g><g fill="#a1a1a8" font-size="13"><text x="10" y="146">${nice(H[0].k)}</text><text x="290" y="146" text-anchor="end">${nice(H[L].k)}</text></g></svg>`}
 
 let ret=null,ai=null,aiCtl=null;
-function open(n,a={}){if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true});document.body.style.overflow='hidden'}
+function open(n,a={}){if(!ui.sheet)ret=document.activeElement;aiCtl?.abort();ai=null;ui.sheet={n,a};paintSheet();$('shade').classList.add('open');$('sheet').scrollTop=0;$('sheet').focus({preventScroll:true})}
 function paintSheet(){$('sheet').innerHTML=SH[ui.sheet.n](ui.sheet.a);live()}
-function close(){aiCtl?.abort();ui.sheet=null;ai=null;$('shade').classList.remove('open');document.body.style.overflow='';if(ret?.isConnected)ret.focus()}
+function close(){aiCtl?.abort();ui.sheet=null;ai=null;$('shade').classList.remove('open');if(ret?.isConnected)ret.focus()}
 const curSet=()=>({kg:val($('s-kg')?.value),r:Math.round(val($('s-r').value))});
 const calcGoal=()=>{const w=val($('c-bw').value),h=val($('c-h').value),a=val($('c-age').value),sx=$('c-sex').value;if(w<30||w>350||h<120||h>230||a<14||a>100)return null;
   const bmr=10*w+6.25*h-5*a+(sx==='m'?5:-161);let aim=+$('c-aim').value;const teen=a<18&&aim<0;if(teen)aim=0;
@@ -472,10 +477,16 @@ const aiSum=()=>{const s=n=>ai.items.reduce((a,x)=>a+x[n],0);return`${nf(s('kcal
 function paintAI(){const o=$('ai-out');if(!o||!ai)return;o.innerHTML=ai.items.length?`<div class="list">${ai.items.map((x,i)=>`<div class="row" style="padding-right:10px;gap:8px"><span class="g"><b>${esc(x.name)}</b><br><span class="mute num sm" id="ai-n${i}">${nf(x.kcal)} kcal</span></span><input class="gin num" id="ai-g${i}" data-i="${i}" value="${dec(Math.round(x.g))}" inputmode="decimal" aria-label="Gramm ${esc(x.name)}"> g<button class="circ" style="background:none" data-a="aidel" data-v="${i}" aria-label="${esc(x.name)} entfernen">${ic('x')}</button></div>`).join('')}</div><p class="num" style="margin:14px 4px 4px;font-weight:600" id="ai-sum">${aiSum()}</p><p class="mute sm" style="margin:0 4px 14px">Schätzung. ${esc(ai.hint)}</p><button class="btn" data-a="aiadd">Alles eintragen</button>`:`<p>${esc(ai.hint||'Kein Essen erkannt.')}</p>`}
 
 /* ---------- Aktionen ---------- */
+/* Neue Kalorien: Eiweiß und Fett bleiben, die Kohlenhydrate gleichen aus */
+function setK(t,k){k=Math.round(k);const g=prof().goals[t],i=$('k-'+t);
+  if(k<800||k>10000){if(i)i.value=g.kcal;return toast('Bitte einen Wert zwischen 800 und 10.000 kcal eintragen')}
+  if(k!==g.kcal)save('profile',{goals:{[t]:{...g,kcal:k,c:Math.max(0,Math.round((k-g.p*4-g.f*9)/4))}}})}
+/* kurz warten, damit ein Tipp auf einen anderen Knopf nicht verloren geht */
+document.addEventListener('change',e=>{const t=e.target.dataset.k,v=e.target.value;if(t)setTimeout(()=>setK(t,val($('k-'+t)?.value??v)),250)});
 const putFood=(list,meal)=>{const k=at(),o={};list.forEach(x=>{o[uid()]={...Object.fromEntries(NK.map(n=>[n,Math.round((+x[n]||0)*10)/10])),name:x.name,g:x.g||0,meal,at:Date.now()}});save('day-'+k,{food:o});close();toast(list.length>1?list.length+' Einträge gesichert':'Gesichert',()=>save('day-'+k,{food:Object.fromEntries(Object.keys(o).map(i=>[i,null]))}))};
 const formFood=()=>({name:$('m-name').value.trim()||'Eigener Eintrag',...Object.fromEntries(NK.map(n=>[n,val($('m-'+n).value)]))});
 const A={
-tab:v=>{ui.tab=v;render();scrollTo(0,0)},close,day:v=>{const n=shift(at(),+v);ui.date=n===today()?null:n;render()},date:v=>{ui.date=v===today()?null:v;render()},
+tab:v=>{ui.tab=v;render();$('scroll').scrollTop=0},close,day:v=>{const n=shift(at(),+v);ui.date=n===today()?null:n;render()},date:v=>{ui.date=v===today()?null:v;render()},
 muscle:v=>open('muscle',{v}),ex:v=>open('ex',{v}),ranks:()=>open('ranks'),profile:()=>open('profile'),calc:()=>open('calc'),goal:v=>open('goal',{v}),daygoal:()=>open('daygoal'),plan:v=>open('plan',{v}),ownplan:v=>open('ownplan',{v}),newex:()=>open('newex'),
 log:v=>{if(ui.tab==='body')ui.date=null;v&&exBy(v)?open('log',{v}):open('pick')},
 step:(v,b)=>{const i=$(v);i.value=dec(Math.max(0,val(i.value)+ +b.dataset.d));live()},
@@ -511,13 +522,14 @@ async paste(){let d;try{d=JSON.parse($('b-in').value)}catch(e){}if(d?.app!=='unr
   const ok={type:TY,meal:MEALS,sex:{m:1,f:1}},clean=o=>Object.fromEntries(Object.entries(o).filter(([k,v])=>/^[\w-]{1,60}$/.test(k)&&k!=='__proto__'&&(v===null||isO(v)||typeof v==='number'||typeof v==='string'&&(ok[k]?Object.hasOwn(ok[k],v):v.length<200))).map(([k,v])=>[k,isO(v)?clean(v):v]));
   const L=Object.entries(d.data).filter(([k,v])=>/^(profile|day-\d{4}-\d\d-\d\d)$/.test(k)&&isO(v));close();
   for(const[k,v]of L){save(k,clean(v));await queue[k]}toast('Daten übernommen')},
+kstep:(t,b)=>setK(t,(val($('k-'+t).value)||prof().goals[t].kcal)+ +b.dataset.d),
 undemo(){demo=null;ui.date=null;render()},
 demo(){const T=today(),d={profile:{bw:80}},add=(n,L)=>{const k=shift(T,-n),o={};L.forEach(([ex,kg,r],i)=>o['d'+n+'-'+i]={ex,kg,r,at:i});d['day-'+k]={sets:o}};
   add(21,[['bench',85,6],['squat',110,5],['pulldown',70,8]]);add(14,[['bench',90,6],['deadlift',150,4],['curl',35,8]]);add(7,[['bench',95,5],['squat',120,5],['ohp',55,6]]);
   add(4,[['deadlift',170,4],['pullup',0,12],['shrug',150,8],['hammer',22,8]]);add(2,[['squat',150,6],['legcurl',60,8],['calfst',220,8],['hipthrust',200,8]]);
   add(0,[['bench',120,5],['bench',115,6],['ohp',72.5,5],['lateral',16,10],['pushdown',60,8],['legraise',0,16]]);
   const F=[['Haferflocken',26,80,'b'],['Magerquark',8,250,'b'],['Banane',36,120,'b'],['Hähnchenbrust',0,200,'l'],['Reis',21,250,'l'],['Brokkoli',41,200,'l'],['Mandeln',48,30,'s']],o={};
-  F.forEach(([,i,g,meal],n)=>{const x=FOOD[i];o['f'+n]={name:x.n,g,meal,at:n,...Object.fromEntries(NK.map((q,j)=>[q,x.v[j]*g/100]))}});d['day-'+T].food=o;d['day-'+T].type='train';demo=d;ui.date=null;render();scrollTo(0,0)}};
+  F.forEach(([,i,g,meal],n)=>{const x=FOOD[i];o['f'+n]={name:x.n,g,meal,at:n,...Object.fromEntries(NK.map((q,j)=>[q,x.v[j]*g/100]))}});d['day-'+T].food=o;d['day-'+T].type='train';demo=d;ui.date=null;render();$('scroll').scrollTop=0}};
 document.addEventListener('click',e=>{if(e.target===$('shade'))return close();const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b.dataset.v,b)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet)close();
   if((e.key==='Enter'||e.key===' ')&&e.target.closest?.('.mus')){e.preventDefault();A.muscle(e.target.closest('.mus').dataset.v)}
