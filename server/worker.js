@@ -1,4 +1,4 @@
-// Kleiner Server für Freunde (Codes, Anfragen, freiwillig geteilter Stand) und für Erinnerungen per Push. Die App selbst liegt auf GitHub Pages.
+// Kleiner Server für Freunde (Codes, Anfragen, freiwillig geteilter Stand), für das gemeinsame Fitnessstudio (live) und für Erinnerungen per Push. Die App selbst liegt auf GitHub Pages.
 import { DurableObject } from 'cloudflare:workers';
 import { newServerKeys, push, validSub } from './push.js';
 
@@ -6,7 +6,9 @@ const APP = 'https://4jdhs57rrk-source.github.io/unreal-fitness/', HOME = new UR
 const MAX_FRIENDS = 50, MAX_OPEN = 20, MAX_BODY = 20000, HOUR = 3600e3, DAY = 24 * HOUR;
 const WRONG_PER_HOUR = 10, NEW_PER_DAY = 10; // gegen Durchprobieren und Massenanmeldungen
 const MAX_DEVICES = 5, QUIET = 30 * DAY, LATE = 2 * HOUR; // nach 30 Tagen ohne Öffnen und bei großer Verspätung nicht mehr erinnern
+const GYM_MAX = 400, GYM_LATE = 75e3, GYM_ACTS = ['', 'lift', 'sqt', 'run', 'dance', 'eat', 'wave', 'done']; // wer sich 75 Sekunden nicht meldet, ist nicht mehr im Studio
 const no = msg => { throw new Error(msg); };
+const hex = h => Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
 const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
 
 /* Uhrzeit vor Ort in Weltzeit umrechnen, auch über die Zeitumstellung hinweg */
@@ -36,6 +38,7 @@ export default {
     const from = req.headers.get('Origin'), ok = from === HOME || !!env.TEST_ORIGIN && from === env.TEST_ORIGIN;
     if (!ok) return new Response('Nicht erlaubt', { status: 403 });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(from) });
+    if (req.headers.get('Upgrade') === 'websocket') return env.FRIENDS.get(env.FRIENDS.idFromName('alle')).fetch(req);
     if (req.method !== 'POST') return new Response('Nicht erlaubt', { status: 405, headers: cors(from) });
     const text = await req.text();
     let msg = null;
@@ -77,14 +80,17 @@ export class Friends extends DurableObject {
       const { token, op } = msg;
       if (typeof token !== 'string' || !/^[a-z0-9]{32,64}$/.test(token)) no('Ungültige Anmeldung.');
       const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)); // gespeichert wird nur der Fingerabdruck
-      const me = Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
+      const me = hex(h);
       if (op === 'pushkey') return { key: this.keys.pub };
       if (op === 'push') return await this.setPush(me, msg, ip);
       if (op === 'pushoff') { this.dropPush(me); return { ok: true }; }
       const out = []; // Nachrichten an andere: [Empfänger, Schalter, Nachricht]
       if (op === 'delete') {
+        const seen = this.pals(me);
         this.sql('DELETE FROM links WHERE a = ? OR b = ?', me, me);
         this.sql('DELETE FROM users WHERE id = ?', me);
+        for (const w of this.gym()) if (w.a.id === me) this.leave(w.ws);
+        this.tell(seen);
         return { gone: true };
       }
       const known = this.sql('SELECT 1 FROM users WHERE id = ?', me).length;
@@ -94,7 +100,9 @@ export class Friends extends DurableObject {
         if (!name) no('Trag zuerst deinen Namen ein.');
         const data = msg.data && typeof msg.data === 'object' && !Array.isArray(msg.data) ? JSON.stringify(msg.data) : null;
         this.overtaken(me, name, msg.data, out);
+        const old = this.sql('SELECT name, data FROM users WHERE id = ?', me)[0];
         this.sql('UPDATE users SET name = ?, data = ?, seen = ? WHERE id = ?', name, data, Date.now(), me);
+        if (old.name !== name || old.data !== data) this.cast(me, { t: 'new' });
       }
       const info = this.act(me, op, msg, out);
       if (out.length) this.ctx.waitUntil(Promise.all(out.map(([to, sw, m]) => this.prefs(to)?.[sw] && this.notify(to, m, 3 * DAY / 1000))));
@@ -117,9 +125,10 @@ export class Friends extends DurableObject {
 
   state(me) {
     const list = (on, where) => this.sql(`SELECT u.code, u.name, u.data FROM links l JOIN users u ON u.id = ${on} WHERE ${where} ORDER BY u.name COLLATE NOCASE`, me);
+    const live = this.gym().filter(w => !w.a.h).map(w => w.a.c);
     return {
       code: this.sql('SELECT code FROM users WHERE id = ?', me)[0].code,
-      friends: list('l.b', "l.a = ? AND l.state = 'ok'").map(f => ({ code: f.code, name: f.name, data: f.data && JSON.parse(f.data) })),
+      friends: list('l.b', "l.a = ? AND l.state = 'ok'").map(f => ({ code: f.code, name: f.name, data: f.data && JSON.parse(f.data), live: live.includes(f.code) })),
       asks: list('l.a', "l.b = ? AND l.state = 'sent'").map(f => ({ code: f.code, name: f.name })),
       sent: list('l.b', "l.a = ? AND l.state <> 'ok'").map(f => f.code), // ohne Namen, solange nicht angenommen
     };
@@ -134,6 +143,55 @@ export class Friends extends DurableObject {
       if (typeof t === 'number' && t > 0 && before <= t && now > t && !this.over(`vorbei ${me} ${f.id}`, 1, DAY)) out.push([f.id, 'beat', { kind: 'beat', title: `${name} hat dich überholt`, body: 'Hol dir deinen Platz zurück.' }]);
     }
   }
+
+  /* ---------- Fitnessstudio: Freunde sehen sich live ----------
+     Übertragen wird nur, wohin jemand geht und was er dort macht. Nichts davon wird gespeichert. */
+  async fetch(req) {
+    const ip = req.headers.get('CF-Connecting-IP') || '', now = Date.now();
+    if (this.over('studio ' + ip, 120, HOUR)) return new Response('Zu oft', { status: 429 });
+    for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (!a?.id && now - (a?.t || 0) > 20e3) this.leave(ws); }
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ t: now });
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  leave(ws, why = 1000) { ws.serializeAttachment(null); try { ws.close(why); } catch { /* schon zu */ } }
+  /** alle, die gerade da sind */
+  gym() { const L = []; for (const ws of this.ctx.getWebSockets()) { const a = ws.deserializeAttachment(); if (a?.id && Date.now() - a.t < GYM_LATE) L.push({ ws, a }); } return L; }
+  pals(me) { return this.sql("SELECT b FROM links WHERE a = ? AND state = 'ok'", me).map(l => l.b); }
+  say(ws, m) { try { ws.send(JSON.stringify(m)); } catch { /* Verbindung weg */ } }
+  /** an alle meine Freunde im Studio */
+  cast(me, m) { const G = this.gym(); if (!G.length) return; const P = new Set(this.pals(me)); for (const w of G) if (P.has(w.a.id)) this.say(w.ws, m); }
+  /** diesen Personen sagen, welche ihrer Freunde da sind */
+  tell(ids) {
+    const G = this.gym(), I = new Set(ids);
+    for (const w of G) if (I.has(w.a.id)) { const P = new Set(this.pals(w.a.id)); this.say(w.ws, { t: 'all', L: G.filter(o => !o.a.h && P.has(o.a.id)).map(({ a }) => ({ c: a.c, x: a.x, y: a.y, a: a.a })) }); }
+  }
+  async webSocketMessage(ws, text) {
+    let m = null;
+    try { if (typeof text === 'string' && text.length <= GYM_MAX) m = JSON.parse(text); } catch { /* unten */ }
+    const a = ws.deserializeAttachment(), now = Date.now(), n = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0));
+    if (!m || typeof m !== 'object' || !a) return this.leave(ws);
+    if (!a.id) {
+      if (typeof m.token !== 'string' || !/^[a-z0-9]{32,64}$/.test(m.token)) return this.leave(ws, 4001);
+      const id = hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m.token))), u = this.sql('SELECT code FROM users WHERE id = ?', id)[0];
+      if (!u) return this.leave(ws, 4001);
+      for (const w of this.gym()) if (w.a.id === id) this.leave(w.ws, 4000); // nur einmal da, auch mit zwei Geräten
+      ws.serializeAttachment({ id, c: u.code, x: n(m.x, 1000), y: n(m.y, 100), a: '', h: !!m.hide, t: now });
+      return this.tell([id, ...this.pals(id)]);
+    }
+    if (this.over('schritt ' + a.id, 40, 10e3)) return;
+    const gone = [];
+    for (const o of this.ctx.getWebSockets()) { const b = o.deserializeAttachment(); if (b?.id && now - b.t >= GYM_LATE && o !== ws) { gone.push(b.id); this.leave(o); } }
+    const b = { ...a, t: now };
+    if ('x' in m) Object.assign(b, { x: n(m.x, 1000), y: n(m.y, 100), a: GYM_ACTS.includes(m.a) ? m.a : '' });
+    ws.serializeAttachment(b);
+    for (const id of gone) this.tell(this.pals(id));
+    if (now - a.t >= GYM_LATE) this.tell([a.id, ...this.pals(a.id)]); // war kurz weg
+    else if ('x' in m && !a.h) this.cast(a.id, { t: 'go', c: b.c, x: b.x, y: b.y, a: b.a });
+  }
+  webSocketClose(ws) { const a = ws.deserializeAttachment(); this.leave(ws); if (a?.id) this.tell(this.pals(a.id)); }
+  webSocketError(ws) { this.webSocketClose(ws); }
 
   /* ---------- Benachrichtigungen ---------- */
   prefs(user) { const p = this.sql('SELECT data FROM prefs WHERE user = ?', user)[0]; return p && JSON.parse(p.data); }
@@ -196,7 +254,7 @@ export class Friends extends DurableObject {
     const set = (a, b, s) => this.sql('INSERT INTO links (a, b, state) VALUES (?, ?, ?) ON CONFLICT (a, b) DO UPDATE SET state = excluded.state', a, b, s);
     const name = () => this.sql('SELECT name FROM users WHERE id = ?', me)[0].name;
     if (op === 'remove') {
-      if (mine === 'ok') this.sql('DELETE FROM links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me, other.id, other.id, me);
+      if (mine === 'ok') { this.sql('DELETE FROM links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me, other.id, other.id, me); this.tell([me, other.id]); }
       else if (theirs === 'sent') set(other.id, me, 'no');
       else if (mine === 'sent') this.sql('DELETE FROM links WHERE a = ? AND b = ?', me, other.id); // eine Ablehnung bleibt bestehen
       return '';
@@ -206,7 +264,7 @@ export class Friends extends DurableObject {
     if (count(me, "= 'ok'") >= MAX_FRIENDS) no('Mehr als 50 Freunde gehen nicht.');
     if (theirs) { // die andere Seite hatte schon gefragt
       if (count(other.id, "= 'ok'") >= MAX_FRIENDS) no(`${other.name} hat schon 50 Freunde.`);
-      set(me, other.id, 'ok'); set(other.id, me, 'ok');
+      set(me, other.id, 'ok'); set(other.id, me, 'ok'); this.tell([me, other.id]);
       out.push([other.id, 'ask', { kind: 'friend', title: 'Ihr seid jetzt Freunde', body: `${name()} hat deine Anfrage angenommen.` }]);
       return `${other.name} und du seid jetzt Freunde`;
     }
