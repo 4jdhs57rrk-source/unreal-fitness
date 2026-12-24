@@ -18,6 +18,8 @@ Die gescannte Nummer geht an [Open Food Facts](https://world.openfoodfacts.org) 
 ## Freunde
 In der Web-App hat jeder einen 4-stelligen Code und wählt selbst, was er teilt: Rang, Bestleistungen, Trainingstage, Ausdauer. Essen und Körpergewicht werden nie geteilt. In der Version auf claude.ai schickt jeder seinen Stand als Code oder Link (`#f=…`).
 
+Beim Team-Boss sehen alle im Team Namen und Schaden der anderen, auch wenn sie nicht direkt befreundet sind. Der Schaden wird je Monat auf dem Server gespeichert und spätestens beim Anlegen eines neuen Teams zwei Monate später gelöscht.
+
 ## KI
 Die Nährwert-Schätzung nutzt die Claude API (Claude Haiku 5.5) mit einem eigenen Schlüssel, der in der App unter „Ziele“ eingetragen wird.
 Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreiben.

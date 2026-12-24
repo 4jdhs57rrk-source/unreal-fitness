@@ -7,6 +7,8 @@ const MAX_FRIENDS = 50, MAX_OPEN = 20, MAX_BODY = 20000, HOUR = 3600e3, DAY = 24
 const WRONG_PER_HOUR = 10, NEW_PER_DAY = 10; // gegen Durchprobieren und Massenanmeldungen
 const MAX_DEVICES = 5, QUIET = 30 * DAY, LATE = 2 * HOUR; // nach 30 Tagen ohne Öffnen und bei großer Verspätung nicht mehr erinnern
 const GYM_MAX = 400, GYM_LATE = 75e3, GYM_ACTS = ['', 'lift', 'sqt', 'run', 'dance', 'eat', 'wave', 'done']; // wer sich 75 Sekunden nicht meldet, ist nicht mehr im Studio
+const MAX_TEAM = 5; // Team-Boss
+const month = (t, n = 0) => { const d = new Date(t); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)).toISOString().slice(0, 7); }, next = m => month(Date.parse(m + '-01T00:00:00Z'), 1);
 const no = msg => { throw new Error(msg); };
 const hex = h => Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, '0')).join('');
 const cors = o => ({ 'Access-Control-Allow-Origin': o, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Max-Age': '86400', Vary: 'Origin' });
@@ -60,6 +62,9 @@ export class Friends extends DurableObject {
     this.sql('CREATE TABLE IF NOT EXISTS subs (endpoint TEXT PRIMARY KEY, user TEXT, p256dh TEXT, auth TEXT)');
     this.sql('CREATE TABLE IF NOT EXISTS prefs (user TEXT PRIMARY KEY, data TEXT, seen INTEGER)');
     this.sql('CREATE TABLE IF NOT EXISTS due (user TEXT, kind TEXT, next INTEGER, PRIMARY KEY (user, kind))');
+    // Team-Boss: ein Team je Monat. state 'in' dabei, 'ask' eingeladen; hp = Anteil am Leben, since = ab diesem Tag zählt der Schaden
+    this.sql('CREATE TABLE IF NOT EXISTS raids (id INTEGER PRIMARY KEY AUTOINCREMENT, m TEXT, won INTEGER)');
+    this.sql('CREATE TABLE IF NOT EXISTS raiders (raid INTEGER, user TEXT, state TEXT, asker TEXT, hp INTEGER, dmg INTEGER, since TEXT, PRIMARY KEY (raid, user))');
     ctx.blockConcurrencyWhile(async () => {
       this.keys = await ctx.storage.get('keys');
       if (!this.keys) await ctx.storage.put('keys', this.keys = await newServerKeys());
@@ -89,6 +94,8 @@ export class Friends extends DurableObject {
         const seen = this.pals(me);
         this.sql('DELETE FROM links WHERE a = ? OR b = ?', me, me);
         this.sql('DELETE FROM users WHERE id = ?', me);
+        for (const x of this.sql('SELECT raid FROM raiders WHERE user = ?', me)) this.quit(x.raid, me);
+        this.sql("DELETE FROM raiders WHERE asker = ? AND state = 'ask'", me);
         for (const w of this.gym()) if (w.a.id === me) this.leave(w.ws);
         this.tell(seen);
         return { gone: true };
@@ -104,7 +111,8 @@ export class Friends extends DurableObject {
         this.sql('UPDATE users SET name = ?, data = ?, seen = ? WHERE id = ?', name, data, Date.now(), me);
         if (old.name !== name || old.data !== data) this.cast(me, { t: 'new' });
       }
-      const info = this.act(me, op, msg, out);
+      this.hits(me, msg.raid, out);
+      const info = op === 'raid' ? this.raid(me, msg, out) : this.act(me, op, msg, out);
       if (out.length) this.ctx.waitUntil(Promise.all(out.map(([to, sw, m]) => this.prefs(to)?.[sw] && this.notify(to, m, 3 * DAY / 1000))));
       return { info, ...this.state(me) };
     } catch (e) { return { error: e.message }; }
@@ -131,6 +139,7 @@ export class Friends extends DurableObject {
       friends: list('l.b', "l.a = ? AND l.state = 'ok'").map(f => ({ code: f.code, name: f.name, data: f.data && JSON.parse(f.data), live: live.includes(f.code) })),
       asks: list('l.a', "l.b = ? AND l.state = 'sent'").map(f => ({ code: f.code, name: f.name })),
       sent: list('l.b', "l.a = ? AND l.state <> 'ok'").map(f => f.code), // ohne Namen, solange nicht angenommen
+      raids: this.raidState(me),
     };
   }
 
@@ -142,6 +151,85 @@ export class Friends extends DurableObject {
       const t = JSON.parse(f.data || 'null')?.total;
       if (typeof t === 'number' && t > 0 && before <= t && now > t && !this.over(`vorbei ${me} ${f.id}`, 1, DAY)) out.push([f.id, 'beat', { kind: 'beat', title: `${name} hat dich überholt`, body: 'Hol dir deinen Platz zurück.' }]);
     }
+  }
+
+  /* ---------- Team-Boss: Freunde besiegen zusammen den Boss des Monats ----------
+     Gemeinsames Leben = Summe der Anteile aller, die dabei sind. Gespeichert wird je Person nur der Schaden. */
+  raiders(id, state = 'in') { return this.sql('SELECT r.*, u.name, u.code FROM raiders r JOIN users u ON u.id = r.user WHERE r.raid = ? AND r.state = ? ORDER BY r.rowid', id, state); }
+  /** mein Team in diesem Monat */
+  team(me, m) { return this.sql("SELECT s.id, s.won FROM raiders r JOIN raids s ON s.id = r.raid WHERE r.user = ? AND r.state = 'in' AND s.m = ?", me, m)[0]; }
+  quit(id, me) {
+    this.sql('DELETE FROM raiders WHERE raid = ? AND user = ?', id, me);
+    if (!this.raiders(id).length) { this.sql('DELETE FROM raiders WHERE raid = ?', id); this.sql('DELETE FROM raids WHERE id = ?', id); }
+    else this.sql("DELETE FROM raiders WHERE raid = ? AND asker = ? AND state = 'ask'", id, me);
+  }
+  unask(a, b) { this.sql("DELETE FROM raiders WHERE state = 'ask' AND ((user = ? AND asker = ?) OR (user = ? AND asker = ?))", a, b, b, a); }
+  raidState(me) {
+    const now = Date.now(), pals = new Set(this.pals(me));
+    return this.sql('SELECT s.id, s.m, s.won, r.state, r.asker, r.since FROM raiders r JOIN raids s ON s.id = r.raid WHERE r.user = ? AND s.m >= ? ORDER BY s.id', me, month(now, -1)).flatMap(x => {
+      const P = this.raiders(x.id), by = P.find(p => p.user === x.asker);
+      if (x.state === 'ask') return x.won || !by || x.m < new Date(now - DAY / 2).toISOString().slice(0, 7) ? [] : [{ id: x.id, m: x.m, ask: by.name, n: P.length }];
+      return [{ id: x.id, m: x.m, won: !!x.won, since: x.since, team: P.map(p => ({ me: p.user === me, name: p.name, code: p.user === me || pals.has(p.user) ? p.code : '', hp: p.hp, dmg: p.dmg })),
+        open: this.raiders(x.id, 'ask').filter(p => p.asker === me).map(p => ({ code: p.code, name: p.name })), full: P.length + this.raiders(x.id, 'ask').length >= MAX_TEAM }];
+    });
+  }
+  /** Schaden melden: [{ id, d }] */
+  hits(me, list, out) {
+    if (!Array.isArray(list)) return;
+    for (const h of list.slice(0, 2)) {
+      const d = Math.round(+h?.d), x = Number.isInteger(h?.id) && d >= 0 && this.sql("SELECT s.m, s.won FROM raiders r JOIN raids s ON s.id = r.raid WHERE r.user = ? AND r.raid = ? AND r.state = 'in'", me, h.id)[0];
+      if (!x || Date.now() > Date.parse(next(x.m) + '-01T00:00:00Z') + 4 * DAY) continue; // Nachzügler bis zum 4. des Folgemonats
+      this.sql('UPDATE raiders SET dmg = ? WHERE raid = ? AND user = ?', Math.min(d, 5e6), h.id, me);
+      this.fallen(h.id, me, out);
+    }
+  }
+  fallen(id, me, out) {
+    const P = this.raiders(id), sum = k => P.reduce((a, p) => a + p[k], 0);
+    if (this.sql('SELECT won FROM raids WHERE id = ?', id)[0]?.won || P.length < 2 || sum('dmg') < sum('hp')) return;
+    this.sql('UPDATE raids SET won = ? WHERE id = ?', Date.now(), id);
+    this.sql("DELETE FROM raiders WHERE raid = ? AND state = 'ask'", id);
+    for (const p of P) if (p.user !== me) out.push([p.user, 'ask', { kind: 'raid', title: 'Team-Boss besiegt', body: 'Ihr habt es zusammen geschafft. Hol dir deine Münzen.' }]);
+  }
+  raid(me, msg, out) {
+    const now = Date.now(), day = String(msg.day || ''), t = Date.parse(day + 'T12:00:00Z'), m = day.slice(0, 7), hp = Math.round(+msg.hp);
+    if (!/^\d{4}-\d\d-\d\d$/.test(day) || !(Math.abs(t - now) < 1.6 * DAY)) no('Das Datum auf deinem Handy stimmt nicht.');
+    const mine = this.team(me, m), myName = () => this.sql('SELECT name FROM users WHERE id = ?', me)[0].name;
+    const put = (id, user, state, asker) => this.sql('INSERT INTO raiders (raid, user, state, asker, hp, dmg, since) VALUES (?, ?, ?, ?, ?, 0, ?) ON CONFLICT (raid, user) DO UPDATE SET state = excluded.state, hp = excluded.hp, since = excluded.since', id, user, state, asker, state === 'in' ? hp : 0, state === 'in' ? day : '');
+    const enter = id => {
+      if (mine) { if (mine.id === id) return ''; if (mine.won || this.raiders(mine.id).length > 1) no('Du bist diesen Monat schon in einem Team.'); this.quit(mine.id, me); }
+      const by = this.sql('SELECT asker FROM raiders WHERE raid = ? AND user = ?', id, me)[0].asker;
+      put(id, me, 'in', by);
+      for (const p of this.raiders(id)) if (p.user !== me) out.push([p.user, 'ask', { kind: 'raid', title: 'Team-Boss', body: `${myName()} kämpft jetzt mit dir.` }]);
+      return 'Ihr kämpft jetzt zusammen';
+    };
+    if (msg.do === 'leave') { if (mine) this.quit(mine.id, me); return ''; }
+    if (msg.do === 'no') { this.sql("DELETE FROM raiders WHERE raid = ? AND user = ? AND state = 'ask'", +msg.id || 0, me); return ''; }
+    if (msg.do !== 'drop' && !(hp >= 100 && hp <= 1e6)) no('Ungültige Anfrage.');
+    if (msg.do === 'yes') {
+      if (!this.sql("SELECT 1 FROM raiders r JOIN raids s ON s.id = r.raid WHERE r.raid = ? AND r.user = ? AND r.state = 'ask' AND s.m = ? AND s.won IS NULL", +msg.id || 0, me, m).length) no('Diese Einladung gilt nicht mehr.');
+      return enter(+msg.id);
+    }
+    const pal = this.sql("SELECT u.id, u.name FROM links l JOIN users u ON u.id = l.b WHERE l.a = ? AND l.state = 'ok' AND u.code = ?", me, String(msg.code || ''))[0];
+    if (!pal) no('Das geht nur mit Freunden.');
+    if (msg.do === 'drop') { if (mine) this.sql("DELETE FROM raiders WHERE raid = ? AND user = ? AND asker = ? AND state = 'ask'", mine.id, pal.id, me); return ''; }
+    if (msg.do !== 'ask') no('Unbekannter Befehl.');
+    if (mine?.won) no('Ihr habt den Boss schon besiegt.');
+    const theirs = this.team(pal.id, m);
+    if (mine && theirs?.id === mine.id) no(`${pal.name} ist schon dabei.`);
+    if (theirs && !mine && !theirs.won && this.sql("SELECT 1 FROM raiders WHERE raid = ? AND user = ? AND state = 'ask'", theirs.id, me).length) return enter(theirs.id); // hatte mich schon eingeladen
+    if (theirs && (theirs.won || this.raiders(theirs.id).length > 1)) no(`${pal.name} ist diesen Monat schon in einem Team.`);
+    if (mine && this.sql('SELECT 1 FROM raiders WHERE raid = ? AND user = ?', mine.id, pal.id).length) no(`${pal.name} ist schon eingeladen.`);
+    if (mine && this.raiders(mine.id).length + this.raiders(mine.id, 'ask').length >= MAX_TEAM) no(`Mehr als ${MAX_TEAM} gehen nicht in ein Team.`);
+    if (this.over(`team ${me} ${pal.id}`, 4, DAY)) no('Du hast heute schon oft gefragt. Versuch es morgen wieder.');
+    let id = mine?.id;
+    if (!id) {
+      for (const x of this.sql('SELECT id FROM raids WHERE m < ?', month(now, -1))) { this.sql('DELETE FROM raiders WHERE raid = ?', x.id); this.sql('DELETE FROM raids WHERE id = ?', x.id); }
+      this.sql('INSERT INTO raids (m, won) VALUES (?, NULL)', m); id = this.sql('SELECT last_insert_rowid() AS i')[0].i;
+      put(id, me, 'in', me);
+    }
+    put(id, pal.id, 'ask', me);
+    out.push([pal.id, 'ask', { kind: 'raid', title: 'Team-Boss', body: `${myName()} möchte mit dir den Boss des Monats besiegen.` }]);
+    return `${pal.name} ist eingeladen`;
   }
 
   /* ---------- Fitnessstudio: Freunde sehen sich live ----------
@@ -254,7 +342,7 @@ export class Friends extends DurableObject {
     const set = (a, b, s) => this.sql('INSERT INTO links (a, b, state) VALUES (?, ?, ?) ON CONFLICT (a, b) DO UPDATE SET state = excluded.state', a, b, s);
     const name = () => this.sql('SELECT name FROM users WHERE id = ?', me)[0].name;
     if (op === 'remove') {
-      if (mine === 'ok') { this.sql('DELETE FROM links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me, other.id, other.id, me); this.tell([me, other.id]); }
+      if (mine === 'ok') { this.sql('DELETE FROM links WHERE (a = ? AND b = ?) OR (a = ? AND b = ?)', me, other.id, other.id, me); this.unask(me, other.id); this.tell([me, other.id]); }
       else if (theirs === 'sent') set(other.id, me, 'no');
       else if (mine === 'sent') this.sql('DELETE FROM links WHERE a = ? AND b = ?', me, other.id); // eine Ablehnung bleibt bestehen
       return '';
