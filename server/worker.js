@@ -36,6 +36,11 @@ export function remind(kind, p, now) {
 
 export default {
   async fetch(req, env) {
+    if (new URL(req.url).pathname === '/widget') { // nur lesen, für die Widgets auf dem Home-Bildschirm
+      if (req.method !== 'GET') return new Response('Nicht erlaubt', { status: 405 });
+      const q = new URL(req.url).searchParams;
+      return Response.json(await env.FRIENDS.get(env.FRIENDS.idFromName('alle')).widget(q.get('n') || '', q.get('k') || '', req.headers.get('CF-Connecting-IP') || ''), { headers: { 'Cache-Control': 'no-store' } });
+    }
     if (new URL(req.url).pathname !== '/api') return Response.redirect(APP, 302);
     const from = req.headers.get('Origin'), ok = from === HOME || !!env.TEST_ORIGIN && from === env.TEST_ORIGIN;
     if (!ok) return new Response('Nicht erlaubt', { status: 403 });
@@ -65,6 +70,7 @@ export class Friends extends DurableObject {
     // Team-Boss: ein Team je Monat. state 'in' dabei, 'ask' eingeladen; hp = Anteil am Leben, since = ab diesem Tag zählt der Schaden
     this.sql('CREATE TABLE IF NOT EXISTS raids (id INTEGER PRIMARY KEY AUTOINCREMENT, m TEXT, won INTEGER)');
     this.sql('CREATE TABLE IF NOT EXISTS raiders (raid INTEGER, user TEXT, state TEXT, asker TEXT, hp INTEGER, dmg INTEGER, since TEXT, PRIMARY KEY (raid, user))');
+    this.sql('CREATE TABLE IF NOT EXISTS widgets (num TEXT PRIMARY KEY, user TEXT UNIQUE, data TEXT, seen INTEGER)');
     ctx.blockConcurrencyWhile(async () => {
       this.keys = await ctx.storage.get('keys');
       if (!this.keys) await ctx.storage.put('keys', this.keys = await newServerKeys());
@@ -89,11 +95,13 @@ export class Friends extends DurableObject {
       if (op === 'pushkey') return { key: this.keys.pub };
       if (op === 'push') return await this.setPush(me, msg, ip);
       if (op === 'pushoff') { this.dropPush(me); return { ok: true }; }
+      if (op === 'widget') return this.setWidget(me, msg, ip);
       const out = []; // Nachrichten an andere: [Empfänger, Schalter, Nachricht]
       if (op === 'delete') {
         const seen = this.pals(me);
         this.sql('DELETE FROM links WHERE a = ? OR b = ?', me, me);
         this.sql('DELETE FROM users WHERE id = ?', me);
+        this.sql('DELETE FROM widgets WHERE user = ?', me);
         for (const x of this.sql('SELECT raid FROM raiders WHERE user = ?', me)) this.quit(x.raid, me);
         this.sql("DELETE FROM raiders WHERE asker = ? AND state = 'ask'", me);
         for (const w of this.gym()) if (w.a.id === me) this.leave(w.ws);
@@ -280,6 +288,38 @@ export class Friends extends DurableObject {
   }
   webSocketClose(ws) { const a = ws.deserializeAttachment(); this.leave(ws); if (a?.id) this.tell(this.pals(a.id)); }
   webSocketError(ws) { this.webSocketClose(ws); }
+
+  /* ---------- Widgets ----------
+     Eigene 8-stellige Nummer, mit der man nur lesen kann. Gespeichert werden Prozente und Häkchen, keine Mengen. */
+  setWidget(me, msg, ip) {
+    if (msg.do === 'off') { this.sql('DELETE FROM widgets WHERE user = ?', me); return { ok: true }; }
+    const w = msg.w && typeof msg.w === 'object' ? msg.w : {}, n = (v, max) => Math.max(0, Math.min(max, Math.round(+v) || 0)), bits = v => /^[01]{7}$/.test(v) ? v : '0000000', day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+    const data = JSON.stringify({ d: day(w.d), p: [0, 1, 2].map(i => n(w.p?.[i], 999)), t: bits(w.t), m: day(w.m), b: n(w.b, 100), co: n(w.co, 1e8), w: bits(w.w), q: bits(w.q), pl: bits(w.pl), r: n(w.r, 1000) });
+    const old = this.sql('SELECT num FROM widgets WHERE user = ?', me)[0];
+    if (old && msg.do !== 'new') { this.sql('UPDATE widgets SET data = ?, seen = ? WHERE user = ?', data, Date.now(), me); return { num: old.num }; }
+    if (msg.do === 'set') return { gone: true };
+    if (this.over('nummer ' + ip, NEW_PER_DAY, DAY)) no('Heute wurden hier schon zu viele Nummern geholt. Versuch es morgen wieder.');
+    this.sql('DELETE FROM widgets WHERE user = ? OR seen < ?', me, Date.now() - 180 * DAY);
+    let num; do num = String(10000000 + crypto.getRandomValues(new Uint32Array(1))[0] % 90000000); while (this.sql('SELECT 1 FROM widgets WHERE num = ?', num).length);
+    this.sql('INSERT INTO widgets (num, user, data, seen) VALUES (?, ?, ?, ?)', num, me, data, Date.now());
+    return { num };
+  }
+  /** Antwort für ein Widget: nur, was dieses Widget braucht. Falsche Nummern zählen gegen Durchprobieren */
+  widget(num, kind, ip) {
+    if (!num) return { none: true };
+    const net = 'widget ' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip);
+    if (this.over(net, 20, HOUR, false)) return { wait: true };
+    const x = /^\d{8}$/.test(num) && this.sql('SELECT user, data FROM widgets WHERE num = ?', num)[0];
+    if (!x) { this.over(net, 20, HOUR); return { wrong: true }; }
+    const { d, p, t, m, b, co, w, q, pl, r } = JSON.parse(x.data);
+    if (kind === 'tag') return { d, p, t, m, b, co };
+    if (kind === 'woche') return { m, w, q, pl, r };
+    if (kind !== 'freunde') return { none: true };
+    const share = f => { const o = JSON.parse(f.data || 'null') || {}; return { n: f.name, r: typeof o.total === 'number' ? Math.round(o.total * 1000) : null, t: o.t || '', a: typeof o.bits === 'number' ? o.bits & 127 : null }; };
+    const raid = this.raidState(x.user).filter(s => s.team).at(-1), sum = k => raid.team.reduce((a, s) => a + s[k], 0);
+    return { m, w, r, f: this.sql("SELECT u.name, u.data FROM links l JOIN users u ON u.id = l.b WHERE l.a = ? AND l.state = 'ok' ORDER BY u.name COLLATE NOCASE LIMIT 39", x.user).map(share),
+      raid: raid ? { m: raid.m, n: raid.team.length, b: raid.won ? 0 : Math.max(1, Math.round((1 - sum('dmg') / (sum('hp') || 1)) * 100)) } : null };
+  }
 
   /* ---------- Benachrichtigungen ---------- */
   prefs(user) { const p = this.sql('SELECT data FROM prefs WHERE user = ?', user)[0]; return p && JSON.parse(p.data); }

@@ -20,6 +20,9 @@ In der Web-App hat jeder einen 4-stelligen Code und wählt selbst, was er teilt:
 
 Beim Team-Boss sehen alle im Team Namen und Schaden der anderen, auch wenn sie nicht direkt befreundet sind. Der Schaden wird je Monat auf dem Server gespeichert und spätestens beim Anlegen eines neuen Teams zwei Monate später gelöscht.
 
+## Widgets
+Unter Profil → Widgets lässt sich eine 8-stellige Nummer holen, mit der ein Widget den eigenen Stand lesen kann (`/widget?n=…&k=tag|woche|freunde`). Auf dem Server liegen dafür Prozente, erledigte Aufgaben, Boss-Stand, Münzen, Trainingstage und Rang, keine Mengen und kein Gewicht. Das Freunde-Widget bekommt Namen, Rang und Trainingstage der Freunde, soweit sie sie teilen. Ausschalten löscht alles davon sofort, nach 180 Tagen ohne Öffnen kann es ebenfalls gelöscht werden. Die Boss-Bilder dafür liegen in `boss/`.
+
 ## KI
 Die Nährwert-Schätzung nutzt die Claude API (Claude Haiku 5.5) mit einem eigenen Schlüssel, der in der App unter „Ziele“ eingetragen wird.
 Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreiben.
