@@ -5,6 +5,7 @@ Web-App für Krafttraining mit Rängen (Beginner bis Unreal) und Ernährung mit 
 - `index.html`: die ganze App, ohne Build-Schritt
 - `manifest.webmanifest`, `sw.js`, Icons: Installation auf dem Home-Bildschirm und Offline-Betrieb
 - `vendor/zxing.min.js`: Barcode-Erkennung, [ZXing](https://github.com/zxing-js/library) (Lizenz in `vendor/`)
+- `lebensmittel.txt`: 7.140 Lebensmittel mit Nährwerten je 100 g für die Suche, gekürzt aus: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0, [blsdb.de](https://www.blsdb.de), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Portionsgrößen und Koffein sind ergänzt
 
 ## Veröffentlichen
 GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
@@ -13,7 +14,7 @@ GitHub: Settings → Pages → Deploy from a branch → `main`, `/ (root)`.
 Einträge liegen nur im Browser des Geräts. Unter „Ziele → Daten sichern und übertragen“ lassen sie sich kopieren.
 
 ## Barcode-Scanner
-Die gescannte Nummer geht an [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL), sonst nichts.
+Die gescannte Nummer geht an [Open Food Facts](https://world.openfoodfacts.org) (Daten unter ODbL), sonst nichts. Bei „Produkte aus dem Supermarkt suchen“ geht der Suchbegriff dorthin.
 
 ## Freunde
 In der Web-App hat jeder einen 4-stelligen Code und wählt selbst, was er teilt: Rang, Bestleistungen, Trainingstage, Ausdauer. Essen und Körpergewicht werden nie geteilt. In der Version auf claude.ai schickt jeder seinen Stand als Code oder Link (`#f=…`).
@@ -38,4 +39,4 @@ Er bleibt auf dem Gerät. Niemals einen Schlüssel in dieses Repository schreibe
 2. Projektname `unreal-fitness`, Build-Befehl leer lassen, Deploy-Befehl `npx wrangler deploy`.
 3. Die angezeigte Adresse mit `/api` am Ende in `index.html` bei `const API` eintragen. Solange dort nichts steht, laufen Freunde über verschickte Codes.
 
-Derselbe Server verschickt die Erinnerungen per Push (`server/push.js`): Essen, Training, Vitamine, Freundschaftsanfragen, Rangliste. Was an Vitaminen fehlt, setzt das Handy selbst in die Nachricht ein. Er kennt dafür nur Uhrzeiten, Trainingstage und ob heute schon etwas eingetragen ist. Jeder Push auf `main` aktualisiert ihn.
+Derselbe Server verschickt die Erinnerungen per Push (`server/push.js`): Essen, Training, Vitamine, Wasser, Kreatin, Freundschaftsanfragen, Rangliste. Was an Vitaminen fehlt, setzt das Handy selbst in die Nachricht ein. Er kennt dafür nur Uhrzeiten, Trainingstage und ob heute schon etwas eingetragen ist. Jeder Push auf `main` aktualisiert ihn.
